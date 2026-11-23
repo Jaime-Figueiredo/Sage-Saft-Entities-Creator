@@ -52,3 +52,6 @@ src/Files/*
 .idea/sqldialects.xml
 out/
 dependency-reduced-pom.xml
+
+# Claude Code: personal settings stay local
+.claude/settings.local.json
