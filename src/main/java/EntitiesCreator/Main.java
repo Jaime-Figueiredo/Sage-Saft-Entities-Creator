@@ -6,14 +6,15 @@ import EntitiesCreator.FileAccess.Config;
 import EntitiesCreator.Processing.AccountsProcessing;
 import EntitiesCreator.Processing.EntitiesProcessing;
 import EntitiesCreator.Processing.Reporting;
-import com.opencsv.exceptions.CsvValidationException;
 import org.xml.sax.SAXException;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.xml.parsers.ParserConfigurationException;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -23,7 +24,7 @@ public class Main {
 
     //Default Values
     private static final String DEFAULT_REPORT_FILENAME = "Entities_Report.txt";
-    private static final String DEFAULT_SCRIPT_FILENAME = "Entities_Script.txt";
+    private static final String DEFAULT_DRYRUN_REPORT_FILENAME = "Entities_Report_DryRun.txt";
 
 
 
@@ -61,89 +62,9 @@ public class Main {
                 break;
         }
 
-/*
-            args = new String[]{
-                    "src/Files/saft.xml"//InputSaftFile
-                    , "src/Files/ett.txt"//ExistingEntitiesFile
-                    , "src/Files/ap.txt"//ExistingAccountsFile
-                    //,"-rp"//ReportOutputPath
-                    //,"src/Files/"//ReportOutputPath
-                    //,"-rn"//ReportOutputFileName
-                    //,"report"//ReportOutputFileName
-                    //,"-sp"//ScriptOutputPath
-                    //,"src/Files/"//ScriptOutputPath
-                    //,"-sn"//ScriptOutputFileName
-                    //,"script"//Script OutputFileName
-                    //,"-v"//VerboseOutput
-            };
-
-
-
-        if (args.length <3){
-            System.out.println(USAGE);
-            return;
-        }
-        String inputSaftPath = args[0];
-        String inputEntitiesExistingPath = args[1];
-        String inputExistingAccountsPath = args[2];
-        String reportOutputFilePath = null;
-        String reportOutputFileName = null;
-        String scriptOutputFilePath = null;
-        String scriptOutputFileName = null;
-
-        for (int i = 3; i < args.length; i+=2) {
-            switch (args[i]){
-                case "-rp":
-                    if (args[i+1].startsWith("-") || args[i+1].isEmpty()){
-                        System.out.println(USAGE);
-                        return;
-                    }else{
-                        reportOutputFilePath = args[i+1];
-                    }
-                    break;
-                case "-rn":
-                    if (args[i+1].startsWith("-") || args[i+1].isEmpty()){
-                        System.out.println(USAGE);
-                        return;
-                    }else{
-                        reportOutputFileName = args[i+1];
-                    }
-                    break;
-                case "-sp":
-                    if (args[i+1].startsWith("-") || args[i+1].isEmpty()){
-                        System.out.println(USAGE);
-                        return;
-                    }else{
-                        scriptOutputFilePath = args[i+1];
-                    }
-                    break;
-                case "-sn":
-                    if (args[i+1].startsWith("-") || args[i+1].isEmpty()){
-                        System.out.println(USAGE);
-                        return;
-                    }else{
-                        scriptOutputFileName = args[i+1];
-                    }
-                    break;
-                case "-v":
-                    VERBOSE_FLAG = true;
-                    break;
-                default:
-                    System.out.println(USAGE);
-                    return;
-            }
-        }
-*/
-//        File inputSaftFile = new File(config.getInputSaftFilePath());
-//        File inputExistingEntititesFile = new File(config.getInputEntitiesFilePath());
-//        File inputExistingAccountsFile = new File(config.getInputAccountPlanFilePath());
-
         File inputSaftFile = null;
-        File inputExistingEntititesFile = null;
-        File inputExistingAccountsFile = null;
 
         File reportOutputFile;
-        File scriptOutputFile = null;
 
         if(!config.isLoadFilesFromCfg()) {
             try {
@@ -165,8 +86,6 @@ public class Main {
             }
         }else{
             inputSaftFile = new File(config.getInputSaftFilePath());
-            inputExistingEntititesFile = new File(config.getInputEntitiesFilePath());
-            inputExistingAccountsFile = new File(config.getInputAccountPlanFilePath());
         }
 
 
@@ -178,50 +97,6 @@ public class Main {
                 System.out.println("SAF-T file not correct: " + config.getInputSaftFilePath());
                 return;
             }
-
-        if (!config.isGetDataViaSQL()) {
-            if (!config.isLoadFilesFromCfg()) {
-                JFileChooser chooser = new JFileChooser();
-                chooser.setFileFilter(new FileNameExtensionFilter("Entities File", "csv"));
-
-                int status = chooser.showOpenDialog(null);
-                if (status == JFileChooser.APPROVE_OPTION) {
-                    inputExistingEntititesFile = chooser.getSelectedFile();
-                }
-                if (inputExistingEntititesFile == null) {
-                    System.out.println("Can't open entities File!.");
-                    System.exit(-1);
-                }
-            }
-            //Checking Existing Entities File
-            if (!inputExistingEntititesFile.exists()) {
-                System.out.println("Can't find existing entities file: " + config.getInputEntitiesFilePath());
-                return;
-            } else if (!inputExistingEntititesFile.getName().endsWith(".txt")) {
-                System.out.println("Existing entities file not correct: " + config.getInputEntitiesFilePath());
-            }
-            if (!config.isLoadFilesFromCfg()) {
-                JFileChooser chooser = new JFileChooser();
-                chooser.setFileFilter(new FileNameExtensionFilter("Account Plan File", "csv"));
-
-                int status = chooser.showOpenDialog(null);
-                if (status == JFileChooser.APPROVE_OPTION) {
-                    inputExistingAccountsFile = chooser.getSelectedFile();
-                }
-                if (inputExistingAccountsFile == null) {
-                    System.out.println("Can't open accounts File!.");
-                    System.exit(-1);
-                }
-            }
-
-            //Checking Existing Accounts File
-            if (!inputExistingAccountsFile.exists()) {
-                System.out.println("Can't find existing entities file: " + config.getInputAccountPlanFilePath());
-                return;
-            } else if (!inputExistingAccountsFile.getName().endsWith(".txt")) {
-                System.out.println("Existing entities file not correct: " + config.getInputAccountPlanFilePath());
-            }
-        }
 
         //Checking report output path
         if (config.getOutputReportFilePath() == null || config.getOutputReportFilePath().isEmpty()) {
@@ -244,70 +119,35 @@ public class Main {
             }
         }
 
+        //Check if connection is valid
+        SqlController.SetConnectionParameters(config.getDbUrl(),config.getDbName(),config.getDbUsername(),config.getDbPassword());
+        try {
+            Connection connection = SqlController.GetConnection();
+
+            if (!connection.isValid(2)) {
+                System.out.println("Connection is not valid");
+                SqlController.CloseConnection(connection);
+                return;
+            }
+
+            SqlController.CloseConnection(connection);
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            throw new RuntimeException(e);
+        }
+
+        boolean dryRun = askDryRun();
+
         //Checking output report file name
         if (config.getOutputReportFileName() == null || config.getOutputReportFileName().isEmpty()) {
 
             System.out.println("No report output file name specified, using default file name.");
 
-
-            reportOutputFile = new File(reportOutputFile.getPath() + "/" + DEFAULT_REPORT_FILENAME);
+            String defaultName = dryRun ? DEFAULT_DRYRUN_REPORT_FILENAME : DEFAULT_REPORT_FILENAME;
+            reportOutputFile = new File(reportOutputFile.getPath() + "/" + defaultName);
 
         }else {
             reportOutputFile = new File(reportOutputFile.getPath() + "/" +config.getOutputReportFileName());
-        }
-
-        if (!config.isInsertViaSQL()) {
-            //Checking script output path
-            if (config.getOutputScriptFilePath() == null || config.getOutputScriptFilePath().isEmpty()) {
-                System.out.println("Script Output File directory not specified, using input SAF-T directory.");
-                scriptOutputFile = new File(inputSaftFile.getParent());
-                System.out.println("Script Output File directory: " + scriptOutputFile.getPath());
-            } else {
-                scriptOutputFile = new File(config.getOutputScriptFilePath());
-                if (!scriptOutputFile.exists()) {
-                    System.out.println("Script Output directory doesn't exist, will be created.");
-                    if (scriptOutputFile.mkdirs()) {
-                        System.out.println("Script Output directory created.");
-                    } else {
-                        System.out.println("Script Output directory could not be created.");
-                        return;
-                    }
-                } else if (scriptOutputFile.exists() && !scriptOutputFile.isDirectory()) {
-                    System.out.println("Script Output path not a directory");
-                    return;
-                }
-            }
-
-            //Checking output script file name
-            if (config.getOutputScriptFileName() == null || config.getOutputScriptFileName().isEmpty()) {
-
-                System.out.println("No script output file name specified, using default file name.");
-
-
-                scriptOutputFile = new File(scriptOutputFile.getPath() + "/" + DEFAULT_SCRIPT_FILENAME);
-
-            }else {
-                scriptOutputFile = new File(scriptOutputFile.getPath() + "/" +config.getOutputScriptFileName());
-            }
-        }
-
-        //Check if connection is valid
-        if (config.isInsertViaSQL() || config.isGetDataViaSQL()){
-            SqlController.SetConnectionParameters(config.getDbUrl(),config.getDbName(),config.getDbUsername(),config.getDbPassword());
-            try {
-                Connection connection = SqlController.GetConnection();
-
-                if (!connection.isValid(2)) {
-                    System.out.println("Connection is not valid");
-                    SqlController.CloseConnection(connection);
-                    return;
-                }
-
-                SqlController.CloseConnection(connection);
-            } catch (SQLException e) {
-                System.out.println(e.getMessage());
-                throw new RuntimeException(e);
-            }
         }
 
         System.out.println("\n\n\n");
@@ -318,20 +158,59 @@ public class Main {
             AccountsProcessing.processAccounts();
             AccountsProcessing.filterLastAccounts();
             AccountsProcessing.matchAccountsToClients();
-            EntitiesProcessing.generateEntities(scriptOutputFile);
-            Reporting.writeReport(reportOutputFile);
+            EntitiesProcessing.generateEntities(dryRun);
+            Reporting.writeReport(reportOutputFile, dryRun);
             if (config.isVerboseOutput()) {
                 System.out.println("\n\n\n");
-                Reporting.printFullOutput();
+                Reporting.printFullOutput(dryRun);
             }else{
                 System.out.println("\n\n\n");
-                Reporting.printShortOutput();
+                Reporting.printShortOutput(dryRun);
             }
-        } catch (ParserConfigurationException | IOException | CsvValidationException | SQLException | SAXException e) {
+        } catch (ParserConfigurationException | IOException | SQLException | SAXException e) {
             System.out.println(e.getMessage());
             throw new RuntimeException(e);
         }
 
+    }
+
+    /**
+     * Asks whether this is a dry run. Enter, "y" or "yes" means a dry run; "n" or "no" means a real run.
+     * When no answer can be read (no console input), it is a dry run, so nothing is ever written by accident.
+     */
+    private static boolean askDryRun() {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        boolean dryRun;
+        while (true) {
+            System.out.print("Dry run? Nothing will be written to the database. [Y/n]: ");
+            String answer;
+            try {
+                answer = in.readLine();
+            } catch (IOException e) {
+                answer = null;
+            }
+            if (answer == null) {
+                System.out.println();
+                dryRun = true;
+                break;
+            }
+            answer = answer.trim().toLowerCase();
+            if (answer.isEmpty() || answer.equals("y") || answer.equals("yes")) {
+                dryRun = true;
+                break;
+            }
+            if (answer.equals("n") || answer.equals("no")) {
+                dryRun = false;
+                break;
+            }
+            System.out.println("Please answer y or n.");
+        }
+        if (dryRun) {
+            System.out.println("Dry run: nothing will be written to the database.");
+        } else {
+            System.out.println("Real run: entities and accounts will be written to the database.");
+        }
+        return dryRun;
     }
 
 

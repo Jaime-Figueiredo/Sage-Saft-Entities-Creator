@@ -23,7 +23,7 @@ Sage for Accountants keeps **one database per client, per application, per year*
 Create the missing clients **before** importing the SAF-T file. EntitiesCreator automates that step:
 
 1. **Read the SAF-T file** and collect every `Customer` (VAT number/NIF and name).
-2. **Load the existing entities** (table `Terce`) and the **client accounts** (`21…` in table `Conta`), either directly from the database or from exported CSV files.
+2. **Load the existing entities** (table `Terce`) and the **client accounts** (`21…` in table `Conta`) directly from the database.
 3. **Classify each SAF-T customer:**
 
    | Situation | Valid PT NIF | Action |
@@ -35,7 +35,7 @@ Create the missing clients **before** importing the SAF-T file. EntitiesCreator 
    | Name starts with a letter that has no account group, or the letter group is full (`…999`) | Yes | Not created; listed in the report for **manual** creation |
 
 4. **Assign the account number.** The first letter of the client's name picks the letter group under `21111` (e.g. the group named `Clientes A`). The new account is the group's last account + 1, or `<group>001` if the group is empty.
-5. **Write the result**, either directly to the database (`insertViaSQL=true`) or to a script/import file.
+5. **Write the result** directly to the database, or, in a **dry run**, write nothing and only report the plan (the tool asks at startup).
 6. **Produce a final report** listing what was created, what failed, and what has to be done by hand.
 
 The user then imports the SAF-T file into Sage for Accountants as usual.
@@ -86,7 +86,7 @@ A NIF is accepted when it has exactly 9 digits and its check digit (mod 11) is c
 
 - **Windows** (the configuration lives in `%APPDATA%`)
 - **Java 23** or later (JRE to run, JDK + Maven to build)
-- **SQL Server** access to the client's Sage for Accountants database (for SQL mode)
+- **SQL Server** access to the client's Sage for Accountants database
 - The chart of accounts must follow this structure:
   - `21111` (national market clients) exists;
   - under it there is one group account per letter, whose description has the letter at position 10, e.g. `Clientes A`, `Clientes B`, …;
@@ -95,10 +95,12 @@ A NIF is accepted when it has exactly 9 digits and its check digit (mod 11) is c
 ## 4. Build
 
 ```powershell
-mvn clean package
+mvn package
 ```
 
-This produces a self-contained jar (dependencies included): `target/EntitiesCreator-1.0-SNAPSHOT.jar`.
+Don't add `clean`: the project folder is synced by OneDrive, which locks files under `target/`, so `mvn clean` fails.
+
+This produces a self-contained jar (dependencies included): `target/EntitiesCreator-<version>.jar`, where `<version>` is the `<version>` in `pom.xml` (e.g. `EntitiesCreator-1.0.0.jar`).
 
 ## 5. Configuration
 
@@ -110,21 +112,14 @@ On the **first run**, if the file doesn't exist, the program creates a sample fi
 <?xml version="1.1" encoding="UTF-8"?>
 <root>
     <program>
-        <getDataViaSQL>false</getDataViaSQL>
-        <insertViaSQL>false</insertViaSQL>
         <correctEntitiesCapitalization>true</correctEntitiesCapitalization>
         <verboseOutput>false</verboseOutput>
         <loadFilesFromCfg>false</loadFilesFromCfg>
     </program>
     <files>
         <inputSaftFilePath>src/Files/saft.xml</inputSaftFilePath>
-        <inputEntitiesFilePath>src/Files/ett.txt</inputEntitiesFilePath>
-        <inputAccountPlanFilePath>src/Files/ap.txt</inputAccountPlanFilePath>
-        <skipInputFilesFirstLine>false</skipInputFilesFirstLine>
         <outputReportFilePath>src/Files/</outputReportFilePath>
-        <outputScriptFilePath>src/Files/</outputScriptFilePath>
         <outputReportFileName>Entities_report.txt</outputReportFileName>
-        <outputScriptFileName>Entities_Script.txt</outputScriptFileName>
     </files>
     <database>
         <url>DataBaseURL</url>
@@ -139,23 +134,17 @@ On the **first run**, if the file doesn't exist, the program creates a sample fi
 
 | Setting | Meaning |
 |---|---|
-| `getDataViaSQL` | `true`: read entities and accounts from the database. `false`: read them from exported CSV files. |
-| `insertViaSQL` | `true`: create entities/accounts directly in the database. `false`: write a script file instead. |
 | `correctEntitiesCapitalization` | Convert names to Title Case (e.g. `JOÃO SILVA LDA` → `João Silva Lda`). It also renames the SAF-T "Consumidor Final" customer to `Consumidor Final - <NIF>`. |
 | `verboseOutput` | Print the configuration and every entity read to the console. |
-| `loadFilesFromCfg` | `true`: take input file paths from `<files>`. `false`: ask for each file with a file-picker dialog. |
+| `loadFilesFromCfg` | `true`: take the SAF-T file path from `<files>`. `false`: pick the SAF-T file in a file-picker dialog. |
 
 ### `files`
 
 | Setting | Meaning |
 |---|---|
 | `inputSaftFilePath` | SAF-T (PT) XML file. |
-| `inputEntitiesFilePath` | Entities export (CSV). NIF in column 15, name in column 16. Only used when `getDataViaSQL=false`. |
-| `inputAccountPlanFilePath` | Chart-of-accounts export (CSV). Account number in column 18, description in column 19. Only used when `getDataViaSQL=false`. |
-| `skipInputFilesFirstLine` | `true` if the CSV files have a header line. |
 | `outputReportFilePath` | Folder for the report. If empty, the SAF-T file's folder is used. Created if missing. |
-| `outputScriptFilePath` | Folder for the script file (only when `insertViaSQL=false`). If empty, the SAF-T file's folder is used. |
-| `outputReportFileName` / `outputScriptFileName` | ⚠️ Currently **ignored**: the defaults `Entities_Report.txt` and `Entities_Script.txt` are always used (see risk T1). |
+| `outputReportFileName` | ⚠️ Currently **ignored**: the defaults `Entities_Report.txt` (real run) and `Entities_Report_DryRun.txt` (dry run) are always used (see risk T1). |
 
 ### `database`
 
@@ -165,7 +154,9 @@ On the **first run**, if the file doesn't exist, the program creates a sample fi
 | `name` | Database name. **This picks the client and the year.** Check it before every run. |
 | `username` / `password` | SQL Server login. |
 
-The database is only contacted when `getDataViaSQL` or `insertViaSQL` is `true`. The connection is tested before any processing starts.
+The connection is tested before any processing starts.
+
+Settings from older versions (`getDataViaSQL`, `insertViaSQL`, `inputEntitiesFilePath`, `inputAccountPlanFilePath`, `skipInputFilesFirstLine`, `outputScriptFilePath`, `outputScriptFileName`) are no longer used. If your `config.xml` still has them, they are ignored.
 
 ## 6. Usage
 
@@ -174,29 +165,28 @@ The database is only contacted when `getDataViaSQL` or `insertViaSQL` is `true`.
 3. Run:
 
    ```powershell
-   java -jar target\EntitiesCreator-1.0-SNAPSHOT.jar
+   java -jar target\EntitiesCreator-<version>.jar
    ```
 
-4. If `loadFilesFromCfg=false`, pick the SAF-T file (and, in file mode, the entities and account plan exports) in the dialogs.
-5. Read the console summary and the report. Create the clients listed as "manual" by hand.
-6. In file mode, import the script file into Sage for Accountants.
-7. **Import the SAF-T file** into Sage for Accountants.
+4. If `loadFilesFromCfg=false`, pick the SAF-T file in the dialog.
+5. Answer the startup question:
 
-### Typical modes
+   ```text
+   Dry run? Nothing will be written to the database. [Y/n]:
+   ```
 
-| Mode | `getDataViaSQL` | `insertViaSQL` | Use |
-|---|---|---|---|
-| Full SQL | `true` | `true` | Normal use: read and write directly in the database. |
-| Read-only preview | `true` | `false` | See what would be created without changing the database (writes a script file). |
-| Offline | `false` | `false` | No database access; works from CSV exports. |
+   Enter, `y` or `yes` → **dry run** (nothing is written). `n` or `no` → **real run**. If no answer can be read, the tool does a dry run.
+6. Read the console summary and the report. After a dry run, check the planned account numbers, then run again and answer `n`.
+7. Create the clients listed as "manual" by hand.
+8. **Import the SAF-T file** into Sage for Accountants.
 
-> ⚠️ **SQL mode is the intended way to use this tool.** The CSV/script modes (reading CSV exports, writing a script file) are secondary and may be incomplete: for example, they crash when a SAF-T customer already exists (T2) and skip account-only updates (T4). They are planned for removal.
+The tool always reads from and writes to the database (SQL). The old CSV-export input and script-file output were removed (risk T4).
 
 ## 7. Output
 
-### Report (`Entities_Report.txt`)
+### Report (`Entities_Report.txt`, real run)
 
-**SQL mode.** The report has these sections, in this order (titles as they appear in the file):
+The report has these sections, in this order (titles as they appear in the file):
 
 | Section | Each line | Meaning | What to do |
 |---|---|---|---|
@@ -207,17 +197,20 @@ The database is only contacted when `getDataViaSQL` or `insertViaSQL` is `true`.
 | Entities To Create External Market & Odd Letters | `NIF : name` | New customers with an invalid PT NIF (incl. foreign), a name starting with a digit or accented letter, or a full letter group | Create the client and its account by hand |
 | Entities To Create Client Accounts Manually | `NIF : name` | Existing entities with an invalid NIF or no matching letter group | Create the client account by hand |
 
-**File mode** (may be incomplete, see the note above): new national-market entities and the "External Market & Odd Letters" list.
+### Dry-run report (`Entities_Report_DryRun.txt`)
 
-### Script file (`Entities_Script.txt`, file mode only)
+The first line is `DRY RUN - nothing was written to the database` (the console summary starts with the same line). Then these sections, in this order:
 
-One line per new entity, separated by `;`:
+| Section | Each line | Meaning |
+|---|---|---|
+| Entities To Create | `NIF : planned account : name` | New entities that a real run would create, with the account number they would get |
+| Entities To Update (add client account) | `NIF : planned account : name` | Existing entities (e.g. suppliers) that a real run would give a client account |
+| Entities To Create External Market & Odd Letters | `NIF : name` | Same as in the real report |
+| Entities To Create Client Accounts Manually | `NIF : name` | Same as in the real report |
 
-```text
-"<NIF>";"<collective true/false>";"<client account>";"<name>"
-```
+The dry-run report has its own file name, so it never overwrites the report of a real run.
 
-### What is written to the database (SQL mode)
+### What is written to the database (real run)
 
 - **New entity:** `INSERT` into `Terce` (NIF, name truncated to 50 characters, client account, country `PT`, type, VAT flag) **and** `INSERT` into `Conta` (level-6 movement account, parent = group account). Both run in one transaction per entity.
 - **Existing entity without a client account:** `UPDATE Terce SET CConC` **and** `INSERT` into `Conta`, in one transaction.
@@ -255,7 +248,6 @@ Gaps in the numbering are risks that were removed after review (listed at the en
 | T1 | The report file name set in config is ignored, and the report always **overwrites** `Entities_Report.txt`. | The previous report is lost. | **Planned fix:** use the configured name; if the file exists, add ` (1)`, ` (2)`… as Windows does. Empty sections will also show a "no data" line. Until then, rename the report after each run. |
 | T2 | **Crash** (`NullPointerException`) when a SAF-T customer that exists in `Terce` has `CConC = NULL`. **High.** | The run stops while classifying, before anything is written, so nothing is created until that entity is fixed. | **Planned fix:** treat `NULL` as "no client account". Workaround: set the client account in Sage. |
 | T3 | SAF-T customers are read by **fixed element position** (5th = NIF, 7th = name). | Wrong NIFs/names if the SAF-T isn't indented or has a different element order. | **Planned fix:** read `CustomerTaxID` and `CompanyName` by tag name. |
-| T4 | The **CSV/script mode is incomplete**: it crashes when a SAF-T customer already exists, skips account-only updates, reads CSV columns by fixed position, doesn't cut names to 50 characters, and mixes up `.csv`/`.txt`. | Wrong or missing results if it's used. | **Planned fix:** remove the CSV/script mode; the tool becomes SQL-only. Until then, use SQL mode. |
 | T5 | The letter of each group under `21111` is taken from the **10th character of its description**. | A group with a different description gets the wrong letter or crashes the run. | **Planned fix:** check that each group is named `Clientes X` (X = one letter), take the letter from that, and report groups that don't match instead of crashing. |
 | T6 | **No `…999` check** when an existing entity (e.g. a supplier) gets a client account. **High.** | The account can land in the next letter's group (`211111999 + 1 = 211112000`). | **Planned fix:** apply the same check as for new entities and send these to the manual list. Until then, check the "Entities updated" section. |
 | T9 | `SqlController.logger` is never initialized. | A crash if closing a connection fails (rare). | **Planned fix**, together with the log file (O6). |
@@ -283,7 +275,7 @@ Gaps in the numbering are risks that were removed after review (listed at the en
 ### Removed after review
 
 - **B7, Consumidor Final:** not a risk (see the note in section 2).
-- **T7, T8, T10:** merged into T4, since the CSV/script mode is being removed.
+- **T4, CSV/script mode incomplete** (and T7, T8, T10, merged into it): fixed by removing the CSV/script mode; the tool is SQL-only, with a dry run instead of the old preview mode.
 - **O1, Windows only:** Sage for Accountants is Windows-only too; listed under Requirements instead.
 
 ---
@@ -292,7 +284,7 @@ Gaps in the numbering are risks that were removed after review (listed at the en
 
 ```text
 src/main/java/EntitiesCreator/
-├── Main.java                         # Entry point: config, file selection, validation, pipeline
+├── Main.java                         # Entry point: config, file selection, validation, dry-run question, pipeline
 ├── Classes/
 │   ├── Account.java                  # Chart-of-accounts tree node
 │   ├── EntityClass.java              # Entity (NIF, name, client account)
@@ -304,9 +296,9 @@ src/main/java/EntitiesCreator/
 ├── FileAccess/
 │   └── Config.java                   # config.xml read/create (singleton)
 └── Processing/
-    ├── EntitiesProcessing.java       # SAF-T parsing, classification, NIF validation, output
+    ├── EntitiesProcessing.java       # SAF-T parsing, classification, NIF validation, database writes
     ├── AccountsProcessing.java       # Account plan, letter groups, number assignment
-    └── Reporting.java                # Report file and console summary
+    └── Reporting.java                # Report files (real run and dry run) and console summary
 ```
 
-**Dependencies:** `mssql-jdbc` (SQL Server), `opencsv` (CSV, also brings in `commons-text` for capitalization), `xercesImpl` (XML).
+**Dependencies:** `mssql-jdbc` (SQL Server), `xercesImpl` (XML).

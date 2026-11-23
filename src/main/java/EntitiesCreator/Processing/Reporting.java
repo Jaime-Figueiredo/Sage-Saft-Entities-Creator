@@ -13,49 +13,63 @@ import java.util.Map;
 public class Reporting {
     private static Config config = Config.getInstance();
 
-    public static void printFullOutput(){
+    public static final String DRY_RUN_BANNER = "DRY RUN - nothing was written to the database";
+
+    public static void printFullOutput(boolean dryRun){
+        if (dryRun) {
+            System.out.println(DRY_RUN_BANNER);
+        }
         printExistingEntities();
         printSaftEntities();
         printEntitiesToCreate();
         printAccountsToCreate();
     }
-    public static void printShortOutput(){
+    public static void printShortOutput(boolean dryRun){
+        if (dryRun) {
+            System.out.println(DRY_RUN_BANNER);
+        }
         printEntitiesToCreate();
         printAccountsToCreate();
     }
 
-    public static void writeReport(File outputFile){
-        if (config.isInsertViaSQL()){
-            writeSQLReportFile(outputFile);
+    public static void writeReport(File outputFile, boolean dryRun){
+        if (dryRun){
+            writeDryRunReportFile(outputFile);
         }else{
-            writeReportFile(outputFile);
+            writeSQLReportFile(outputFile);
         }
     }
-    private static void writeReportFile(File outFile) {
-        try {
-            FileWriter myWriter = new FileWriter(outFile);
-            myWriter.write("Entities To Insert Report\n\n");
 
-            myWriter.write("Entities To Create Internal Market\n\n");
+    private static void writeDryRunReportFile(File outFile) {
+        try (FileWriter myWriter = new FileWriter(outFile)) {
+            myWriter.write(DRY_RUN_BANNER + "\n\n");
 
-            Iterator<Map.Entry<String, EntityClass>> iterator = EntitiesProcessing.getEntitiesInternal().entrySet().iterator();
-            while (iterator.hasNext()) {
-            EntityClass entityClass = iterator.next().getValue();
-                myWriter.write(entityClass.getNif() + " : " + entityClass.getName()+"\n");
+            myWriter.write("Entities To Create\n\n");
+            for (EntityClass entityClass : EntitiesProcessing.getEntitiesToCreateAccounts().values()) {
+                myWriter.write(entityClass.getNif() + " : " + entityClass.getClientAccount() + " : " + entityClass.getName() + "\n");
             }
 
-            myWriter.write("\nTotal: "+ EntitiesProcessing.getEntitiesInternal().size() + "\n");
             myWriter.write("\n------------------------------------\n\n");
-            myWriter.write("Entities To Create External Market & Odd Letters\n\n");
 
-            iterator = EntitiesProcessing.getEntitiesExternal().entrySet().iterator();
-            while (iterator.hasNext()) {
-                EntityClass entityClass = iterator.next().getValue();
-                myWriter.write(entityClass.getNif() + " : " + entityClass.getName()+"\n");
+            myWriter.write("Entities To Update (add client account)\n\n");
+            for (EntityClass entityClass : EntitiesProcessing.getEntitiesToUpdateAccounts().values()) {
+                myWriter.write(entityClass.getNif() + " : " + entityClass.getClientAccount() + " : " + entityClass.getName() + "\n");
             }
-            myWriter.write("\nTotal: "+ EntitiesProcessing.getEntitiesExternal().size());
-            myWriter.close();  // must close manually
-            System.out.println("Successfully wrote report file.");
+
+            myWriter.write("\n------------------------------------\n\n");
+
+            myWriter.write("Entities To Create External Market & Odd Letters\n\n");
+            for (EntityClass entityClass : EntitiesProcessing.getEntitiesExternal().values()) {
+                myWriter.write(entityClass.getNif() + " : " + entityClass.getName() + "\n");
+            }
+
+            myWriter.write("\n------------------------------------\n\n");
+
+            myWriter.write("Entities To Create Client Accounts Manually\n\n");
+            for (EntityClass entityClass : EntitiesProcessing.getEntitiesToAddClientAccountsManually().values()) {
+                myWriter.write(entityClass.getNif() + " : " + entityClass.getName() + "\n");
+            }
+            System.out.println("Successfully wrote dry-run report file.");
         } catch (IOException e) {
             System.out.println("An error occurred.");
             e.printStackTrace();

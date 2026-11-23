@@ -3,21 +3,12 @@ package EntitiesCreator.Processing;
 import EntitiesCreator.Classes.Account;
 import EntitiesCreator.Classes.EntityClass;
 import EntitiesCreator.DataBaseAccess.AccountsInteraction;
-import EntitiesCreator.FileAccess.Config;
-import com.opencsv.CSVReader;
-import com.opencsv.exceptions.CsvValidationException;
-
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class AccountsProcessing {
-
-    private static Config config = Config.getInstance();
 
     private static  Account clientsAccount = null;
 
@@ -26,36 +17,8 @@ public class AccountsProcessing {
 
 
 
-    public static void processAccounts() throws CsvValidationException, IOException, SQLException {
-        if(config.isGetDataViaSQL()){
-            readExistingAccountsSQL();
-        }else {
-            readExistingAccounts(new File(config.getInputAccountPlanFilePath()));
-        }
-    }
-    private static void readExistingAccountsSQL() throws SQLException {
-
+    public static void processAccounts() throws SQLException {
         clientsAccount = AccountsInteraction.getAllAccountsFrom21();
-    }
-    private static void readExistingAccounts(File file) throws IOException, CsvValidationException {
-        Account account = new Account( "21", "Clientes");
-
-        CSVReader csvReader = new CSVReader(new FileReader(file));
-        String[] values;
-        boolean firstLine = config.isSkipInputFilesFirstLine();
-        while ((values = csvReader.readNext()) != null) {
-            if (!firstLine) {
-                //values[17] -> Account Number / values[18] -> Account Name
-                if (!values[17].equals("21") && values[17].startsWith("21")){
-                    account.addSubAccount(new Account(values[17],values[18]));
-                } else if (values[17].startsWith("22")) {
-                    break;
-                }
-            }else{
-                firstLine = false;
-            }
-        }
-        clientsAccount = account;
     }
 
     public static void filterLastAccounts() {

@@ -28,7 +28,7 @@ Arguments from the user (may be empty): $ARGUMENTS
   (`git add <path> ...`). Never use `git add -A`, `git add .` or `git commit -a` without showing the list first.
 - One commit = one logical change. If the staged changes mix unrelated work, suggest splitting them.
 - **Client data and secrets check.** Block the commit and ask the user to unstage if any of these is staged:
-  - anything under `src/Files/` other than `Run.bat` and `EntidadesSage.ahk` (real SAF-T files, exports, reports);
+  - anything under `src/Files/` other than `Run.bat` (real SAF-T files, exports, reports);
   - `config.xml` from `%APPDATA%\EntitiesCreator`, `.idea/dataSources*`, `.idea/workspace.xml`;
   - `*.jar`, `target/`, `out/`, `dependency-reduced-pom.xml`;
   - diff content with real passwords, connection strings with credentials, real database names

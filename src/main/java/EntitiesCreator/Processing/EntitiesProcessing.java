@@ -5,9 +5,6 @@ import EntitiesCreator.Classes.EntityClass;
 import EntitiesCreator.Classes.OpResult;
 import EntitiesCreator.DataBaseAccess.EntitiesInteraction;
 import EntitiesCreator.FileAccess.Config;
-import com.opencsv.CSVReader;
-import com.opencsv.exceptions.CsvValidationException;
-import org.apache.commons.text.WordUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -17,8 +14,6 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.*;
@@ -105,7 +100,7 @@ public class EntitiesProcessing {
             customerName = childNodes.item(7).getChildNodes().item(0).getNodeValue();
 
             if(config.isCorrectEntitiesCapitalization()){
-                customerName = WordUtils.capitalize(customerName.toLowerCase());
+                customerName = capitalizeWords(customerName);
                 if(customerName.equals("Consumidor Final"))
                     customerName = "Consumidor Final - "+customerTaxId;
             }
@@ -124,36 +119,7 @@ public class EntitiesProcessing {
         }
     }
 
-    public static void readExistingEntities() throws IOException, CsvValidationException, SQLException {
-
-        if(config.isGetDataViaSQL()){
-            readExistingEntitiesSQL();
-        }else {
-            readExistingEntitiesFile(new File(config.getInputEntitiesFilePath()));
-        }
-
-
-    }
-
-    private static void readExistingEntitiesFile(File file) throws IOException, CsvValidationException {
-        CSVReader csvReader = new CSVReader(new FileReader(file));
-        String[] values;
-        boolean firstLine = config.isSkipInputFilesFirstLine();
-        while ((values = csvReader.readNext()) != null) {
-            if (!firstLine) {
-                if (config.isCorrectEntitiesCapitalization()) {
-                    EntitiesExisting.put(values[14], new EntityClass(values[14], WordUtils.capitalize(values[15].toLowerCase())));
-                }else {
-                    EntitiesExisting.put(values[14], new EntityClass(values[14], values[15]));
-                }
-
-            }else{
-                firstLine = false;
-            }
-        }
-    }
-
-    private static void readExistingEntitiesSQL() throws SQLException {
+    public static void readExistingEntities() throws SQLException {
         EntitiesExisting.putAll(EntitiesInteraction.getAllEntities());
     }
 
@@ -179,6 +145,24 @@ public class EntitiesProcessing {
         }
     }
 
+    /**
+     * Lower-cases the name, then upper-cases the first letter of each whitespace-separated word
+     * (same result as commons-text WordUtils.capitalize(name.toLowerCase())).
+     */
+    private static String capitalizeWords(String name) {
+        char[] chars = name.toLowerCase().toCharArray();
+        boolean startOfWord = true;
+        for (int i = 0; i < chars.length; i++) {
+            if (Character.isWhitespace(chars[i])) {
+                startOfWord = true;
+            } else if (startOfWord) {
+                chars[i] = Character.toTitleCase(chars[i]);
+                startOfWord = false;
+            }
+        }
+        return new String(chars);
+    }
+
     private static boolean validateNIF(String nif) {
         if (nif.matches("[0-9]+") && nif.length()==9) {
             int controlDigit = Integer.parseInt(nif.substring(8,9));
@@ -198,37 +182,15 @@ public class EntitiesProcessing {
         }
     }
 
-    public static void generateEntities(File outputScriptFile) throws IOException, CsvValidationException, SQLException {
-
-        if(config.isInsertViaSQL()){
-            insertEntitiesSQL();
-        }else {
-            writeScriptFile(outputScriptFile);
+    /**
+     * Writes the planned entities and client accounts to the database.
+     * In a dry run nothing is written; the plan stays in the lists for the report.
+     */
+    public static void generateEntities(boolean dryRun) throws SQLException {
+        if (dryRun) {
+            return;
         }
-
-
-    }
-    private static void writeScriptFile(File outFile) {
-        try {
-            FileWriter myWriter = new FileWriter(outFile);
-
-            Iterator<Map.Entry<String, EntityClass>> iterator = EntitiesToCreateAccounts.entrySet().iterator();
-
-            while (iterator.hasNext()) {
-                Map.Entry<String, EntityClass> entry = iterator.next();
-                myWriter.write("\""+entry.getKey()+"\";\""+entry.getValue().isColective()+"\";\""+entry.getValue().getClientAccount()+"\";\""+entry.getValue().getName()+"\"");
-                if (iterator.hasNext()) {
-                    myWriter.write("\n");
-                }
-            }
-            myWriter.close();
-            System.out.println("Successfully wrote script file.");
-        } catch (IOException e) {
-            System.out.println("An error occurred.");
-            e.printStackTrace();
-        }
-
-
+        insertEntitiesSQL();
     }
 
     private static void insertEntitiesSQL() throws SQLException {
