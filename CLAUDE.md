@@ -20,7 +20,7 @@ src/main/java/EntitiesCreator/
   DataBaseAccess/      SqlController (JDBC), EntitiesInteraction (Terce + Conta), AccountsInteraction (Conta)
   FileAccess/          Config (%APPDATA%\EntitiesCreator\config.xml, singleton)
   Processing/          EntitiesProcessing, AccountsProcessing, Reporting
-src/Files/             LOCAL DATA ONLY (real SAF-T files, exports, reports). Only Run.bat and EntidadesSage.ahk are tracked.
+src/Files/             LOCAL DATA ONLY (real SAF-T files, exports, reports). Only Run.bat is tracked.
 ```
 
 ## Commands
@@ -42,7 +42,7 @@ Java 23+ (the PC has JDK 25). Maven is not on PATH; use the copy bundled with In
 ## Data and secrets
 
 - Never commit, print or send real client data: SAF-T files, entity/account exports, reports (`src/Files/**`
-  except `Run.bat` and `EntidadesSage.ahk`), or database names/contents.
+  except `Run.bat`), or database names/contents.
 - Never read or commit `%APPDATA%\EntitiesCreator\config.xml` (it holds the DB password) or `.idea/dataSources*`.
 - Use generic examples in docs and code (client code `LEL`, NIFs like `123456789`).
 

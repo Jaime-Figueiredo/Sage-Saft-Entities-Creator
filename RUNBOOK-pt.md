@@ -48,8 +48,6 @@ Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferra
 
 | Parâmetro | Valor para uso normal |
 |---|---|
-| `getDataViaSQL` | `true` |
-| `insertViaSQL` | `true` |
 | `correctEntitiesCapitalization` | `true` (converte `JOÃO SILVA LDA` em `João Silva Lda`) |
 | `verboseOutput` | `false` |
 | `loadFilesFromCfg` | `false` (escolhe o SAF-T numa janela) |
@@ -57,6 +55,8 @@ Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferra
 | `database/url` | o endereço do SQL Server (fornecido pelo IT) |
 | `database/name` | a base de dados do **cliente + ano**: muda em cada execução (ver passo 2 abaixo) |
 | `database/username`, `database/password` | utilizador SQL (fornecido pelo IT) |
+
+Um `config.xml` mais antigo pode ainda ter `getDataViaSQL`, `insertViaSQL` e outros parâmetros de ficheiros. Já não são usados e podem ficar ou ser apagados.
 
 > Para abrir a pasta, carregue em `Win + R`, escreva `%APPDATA%\EntitiesCreator` e carregue em Enter. Edite o `config.xml` com o Bloco de Notas.
 
@@ -70,10 +70,11 @@ Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferra
 - [ ] 2. `config.xml` aponta para o **cliente e ano certos**
 - [ ] 3. **Cópia de segurança** da empresa feita no Sage
 - [ ] 4. Mais ninguém está a mexer no plano de contas dessa empresa
-- [ ] 5. Ferramenta executada, sem erros
-- [ ] 6. Relatório verificado; clientes manuais criados no Sage
-- [ ] 7. SAF-T importado no Sage
-- [ ] 8. Conta de cliente genérica verificada
+- [ ] 5. Teste (dry run) feito; números de conta previstos verificados
+- [ ] 6. Execução real feita, sem erros
+- [ ] 7. Relatório verificado; clientes manuais criados no Sage
+- [ ] 8. SAF-T importado no Sage
+- [ ] 9. Conta de cliente genérica verificada
 
 ### Passo a passo
 
@@ -86,12 +87,18 @@ Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferra
 
 4. **Garanta que mais ninguém está a criar clientes ou contas** nessa empresa enquanto a ferramenta corre.
 
-5. **Execute a ferramenta.** Faça duplo clique no `Run.bat`.
+5. **Faça primeiro um teste (dry run).** Faça duplo clique no `Run.bat`.
    1. Na janela que abre, escolha o ficheiro SAF-T `.xml`.
-   2. Espere que a janela preta (consola) termine. Acaba com `Successfully wrote SQL report file.`, um resumo e `Prima qualquer tecla para continuar…`.
-   3. Se aparecer um erro, **não importe o SAF-T**: vá a [Resolução de problemas](#5-resolução-de-problemas-equipa-de-itdesenvolvimento).
+   2. A consola pergunta `Dry run? Nothing will be written to the database. [Y/n]:`. Carregue em **Enter**. Nada é gravado na base de dados.
+   3. Espere que a consola termine. Acaba com `Successfully wrote dry-run report file.`, um resumo que começa por `DRY RUN - nothing was written to the database` e `Prima qualquer tecla para continuar…`.
+   4. Abra o `Entities_Report_DryRun.txt` na pasta do SAF-T. Verifique os números de conta previstos em **Entities To Create** e **Entities To Update (add client account)**: cada um deve estar no grupo de letra certo e seguir a última conta existente.
+   5. Se algo parecer errado, ou aparecer um erro, **pare**: não faça a execução real nem importe o SAF-T. Vá a [Resolução de problemas](#5-resolução-de-problemas-equipa-de-itdesenvolvimento).
 
-6. **Leia o relatório.** Abra o `Entities_Report.txt` na pasta do SAF-T. Tem estas secções:
+6. **Faça a execução real.** Faça outra vez duplo clique no `Run.bat`, escolha o mesmo SAF-T e, desta vez, escreva **`n`** e carregue em Enter.
+   1. Espere que a consola termine. Acaba com `Successfully wrote SQL report file.`, um resumo e `Prima qualquer tecla para continuar…`.
+   2. Se aparecer um erro, **não importe o SAF-T**: vá a [Resolução de problemas](#5-resolução-de-problemas-equipa-de-itdesenvolvimento).
+
+7. **Leia o relatório.** Abra o `Entities_Report.txt` na pasta do SAF-T. Tem estas secções:
 
    | Secção | O que significa | O que fazer |
    |---|---|---|
@@ -102,17 +109,17 @@ Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferra
    | **Entities To Create External Market & Odd Letters** | Clientes estrangeiros, NIFs inválidos, nomes começados por números ou letras acentuadas, ou grupos de letra cheios | **Criar à mão** no Sage |
    | **Entities To Create Client Accounts Manually** | Entidades existentes com NIF inválido ou sem grupo de letra | **Criar a conta de cliente à mão** |
 
-   > O relatório chama-se sempre `Entities_Report.txt` e **substitui** o anterior na mesma pasta. Mude-lhe o nome (p. ex. `Entities_Report_LEL_2026-11.txt`) se o quiser guardar. Uma alteração prevista resolve isto (ver secção 7).
+   > O relatório chama-se sempre `Entities_Report.txt` e **substitui** o anterior na mesma pasta. Mude-lhe o nome (p. ex. `Entities_Report_LEL_2026-11.txt`) se o quiser guardar. Uma alteração prevista resolve isto (ver secção 7). O relatório do teste tem um nome próprio, `Entities_Report_DryRun.txt`, por isso nunca substitui este.
 
-7. **Crie no Sage os clientes manuais** (das duas últimas listas, e os que aparecem em "NOT Created/Updated").
+8. **Crie no Sage os clientes manuais** (das duas últimas listas, e os que aparecem em "NOT Created/Updated").
 
-8. **Importe o ficheiro SAF-T** no Sage for Accountants como habitualmente.
+9. **Importe o ficheiro SAF-T** no Sage for Accountants como habitualmente.
 
-9. **Verifique a conta de cliente genérica.** Não deve ter faturas novas. Se tiver, faltou criar o cliente correspondente: corrija essas faturas e avise o IT/desenvolvimento.
+10. **Verifique a conta de cliente genérica.** Não deve ter faturas novas. Se tiver, faltou criar o cliente correspondente: corrija essas faturas e avise o IT/desenvolvimento.
 
 ### Executar outra vez
 
-Pode correr a ferramenta outra vez com o mesmo SAF-T. Os clientes que já têm conta de cliente são ignorados, por isso só os que faltam são tratados.
+Pode correr a ferramenta outra vez com o mesmo SAF-T. Os clientes que já têm conta de cliente são ignorados, por isso só os que faltam são tratados. O teste pode ser repetido as vezes que quiser: nunca grava na base de dados.
 
 ---
 
@@ -126,6 +133,7 @@ A consola mostra a mensagem de erro; os erros de Java mostram também um stack t
 | `Erro na leitura da configuração!` | O `config.xml` não é XML válido | Corrigir o XML (verificar `&` sem escape e tags por fechar) |
 | `NullPointerException` logo no arranque, em `Config.readConfig` | Falta uma tag no `config.xml` | Comparar com o exemplo do README; todas as tags têm de existir |
 | `Can't open SAF-T File!.` | A janela de seleção foi cancelada | Executar outra vez e escolher o ficheiro |
+| `Please answer y or n.` | A resposta à pergunta do teste não foi Enter, `y`, `yes`, `n` nem `no` | Responder outra vez |
 | `SAF-T file not correct` | O ficheiro escolhido não é `.xml` | Escolher o SAF-T em XML |
 | `Connection is not valid`, `Login failed…`, `The TCP/IP connection … has failed` | Servidor, base de dados, utilizador ou password errados, ou servidor inacessível | Verificar `database/*` no `config.xml`; verificar a rede/VPN e o serviço SQL Server |
 | `Cannot open database "…"` | A base de dados não existe | Verificar `database/name` (código do cliente + ano) |
@@ -183,7 +191,6 @@ As falhas na numeração são riscos removidos após revisão (listados no fim).
 | T1 | O nome do relatório definido na configuração é ignorado, e o relatório **substitui** sempre o `Entities_Report.txt`. | O relatório anterior perde-se. | **Correção prevista:** usar o nome configurado; se o ficheiro já existir, acrescentar ` (1)`, ` (2)`… como faz o Windows. As secções vazias passam também a mostrar uma linha "sem dados". Até lá, mudar o nome do relatório depois de cada execução. |
 | T2 | **Falha** (`NullPointerException`) quando um cliente do SAF-T que existe em `Terce` tem `CConC = NULL`. **Alto.** | A execução para durante a classificação, antes de gravar o que quer que seja, por isso nada é criado até essa entidade ser corrigida. | **Correção prevista:** tratar `NULL` como "sem conta de cliente". Alternativa: definir a conta de cliente no Sage. |
 | T3 | Os clientes do SAF-T são lidos por **posição fixa dos elementos** (5.º = NIF, 7.º = nome). | NIFs/nomes errados se o SAF-T não estiver indentado ou tiver outra ordem de elementos. | **Correção prevista:** ler `CustomerTaxID` e `CompanyName` pelo nome da tag. |
-| T4 | O **modo CSV/script está incompleto**: falha quando um cliente do SAF-T já existe, ignora as contas a acrescentar a entidades existentes, lê colunas CSV por posição fixa, não corta os nomes a 50 caracteres e confunde `.csv`/`.txt`. | Resultados errados ou em falta se for usado. | **Correção prevista:** remover o modo CSV/script; a ferramenta passa a ser só SQL. Até lá, usar o modo SQL. |
 | T5 | A letra de cada grupo dentro de `21111` é obtida do **10.º carácter da sua descrição**. | Um grupo com outra descrição fica com a letra errada ou faz falhar a execução. | **Correção prevista:** verificar que cada grupo se chama `Clientes X` (X = uma letra), obter a letra daí, e indicar no relatório os grupos que não cumprem em vez de falhar. |
 | T6 | **Sem verificação de `…999`** quando uma entidade existente (p. ex. fornecedor) recebe conta de cliente. **Alto.** | A conta pode ficar no grupo da letra seguinte (`211111999 + 1 = 211112000`). | **Correção prevista:** aplicar a mesma verificação das entidades novas e enviá-las para a lista manual. Até lá, verificar a secção "Entities updated". |
 | T9 | `SqlController.logger` nunca é inicializado. | Falha se fechar uma ligação der erro (raro). | **Correção prevista**, juntamente com o ficheiro de log (O6). |
@@ -211,7 +218,7 @@ As falhas na numeração são riscos removidos após revisão (listados no fim).
 ### Removidos após revisão
 
 - **B7, Consumidor Final:** não é um risco (ver a nota na secção 2).
-- **T7, T8, T10:** juntos no T4, porque o modo CSV/script vai ser removido.
+- **T4, modo CSV/script incompleto** (e T7, T8, T10, juntos nele): resolvido com a remoção do modo CSV/script; a ferramenta passa a ser só SQL, com um teste (dry run) em vez da antiga pré-visualização.
 - **O1, só Windows:** o Sage for Accountants também só funciona em Windows; passou para os Requisitos.
 
 ---

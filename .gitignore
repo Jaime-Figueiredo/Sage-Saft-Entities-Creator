@@ -40,7 +40,6 @@ build/
 # Real client data (SAF-T, exports, reports) must never be committed
 src/Files/*
 !src/Files/Run.bat
-!src/Files/EntidadesSage.ahk
 *.jar
 *.xml.bak
 

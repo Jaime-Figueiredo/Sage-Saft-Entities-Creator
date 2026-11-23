@@ -19,21 +19,14 @@ public class Config {
     private static final String exampleConfig = "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n"
             + "<root>\n"
             + "    <program>\n"
-            + "        <getDataViaSQL>false</getDataViaSQL>\n"
-            + "        <insertViaSQL>false</insertViaSQL>\n"
             + "        <correctEntitiesCapitalization>true</correctEntitiesCapitalization>\n"
             + "        <verboseOutput>false</verboseOutput>\n"
             + "        <loadFilesFromCfg>false</loadFilesFromCfg>\n"
             + "    </program>\n"
             + "    <files>\n"
             + "        <inputSaftFilePath>src/Files/saft.xml</inputSaftFilePath>\n"
-            + "        <inputEntitiesFilePath>src/Files/ett.txt</inputEntitiesFilePath>\n"
-            + "        <inputAccountPlanFilePath>src/Files/ap.txt</inputAccountPlanFilePath>\n"
-            + "        <skipInputFilesFirstLine>false</skipInputFilesFirstLine>\n"
             + "        <outputReportFilePath>src/Files/</outputReportFilePath>\n"
-            + "        <outputScriptFilePath>src/Files/</outputScriptFilePath>\n"
             + "        <outputReportFileName>Entities_report.txt</outputReportFileName>\n"
-            + "        <outputScriptFileName>Entities_Script.txt</outputScriptFileName>\n"
             + "    </files>\n"
             + "    <database>\n"
             + "        <url>DataBaseURL</url>\n"
@@ -44,8 +37,6 @@ public class Config {
             + "</root>";
 
     //Program Configurations
-    private boolean getDataViaSQL;
-    private boolean insertViaSQL;
     private boolean correctEntitiesCapitalization;
     private boolean verboseOutput;
     private boolean loadFilesFromCfg;
@@ -53,13 +44,8 @@ public class Config {
 
     //Files Configurations
     private String inputSaftFilePath;
-    private String inputEntitiesFilePath;
-    private String inputAccountPlanFilePath;
-    private boolean skipInputFilesFirstLine;
     private String outputReportFilePath;
-    private String outputScriptFilePath;
     private String outputReportFileName;
-    private String outputScriptFileName;
     //End Files Configurations
 
     //DataBase Configurations
@@ -76,20 +62,13 @@ public class Config {
 
 
     private Config() {
-        this.getDataViaSQL = false;
-        this.insertViaSQL = false;
         this.correctEntitiesCapitalization = false;
         this.verboseOutput = false;
         this.loadFilesFromCfg = false;
 
         this.inputSaftFilePath = null;
-        this.inputEntitiesFilePath = null;
-        this.inputAccountPlanFilePath = null;
-        this.skipInputFilesFirstLine = false;
         this.outputReportFilePath = null;
-        this.outputScriptFilePath = null;
         this.outputReportFileName = null;
-        this.outputScriptFileName = null;
 
         this.dbUrl = null;
         this.dbName = null;
@@ -106,22 +85,6 @@ public class Config {
         return instance;
     }
 
-
-    public boolean isGetDataViaSQL() {
-        return getDataViaSQL;
-    }
-
-    public void setGetDataViaSQL(boolean getDataViaSQL) {
-        this.getDataViaSQL = getDataViaSQL;
-    }
-
-    public boolean isInsertViaSQL() {
-        return insertViaSQL;
-    }
-
-    public void setInsertViaSQL(boolean insertViaSQL) {
-        this.insertViaSQL = insertViaSQL;
-    }
 
     public boolean isCorrectEntitiesCapitalization() {
         return correctEntitiesCapitalization;
@@ -153,30 +116,6 @@ public class Config {
         this.inputSaftFilePath = inputSaftFilePath;
     }
 
-    public String getInputEntitiesFilePath() {
-        return inputEntitiesFilePath;
-    }
-
-    public void setInputEntitiesFilePath(String inputEntitiesFilePath) {
-        this.inputEntitiesFilePath = inputEntitiesFilePath;
-    }
-
-    public String getInputAccountPlanFilePath() {
-        return inputAccountPlanFilePath;
-    }
-
-    public void setInputAccountPlanFilePath(String inputAccountPlanFilePath) {
-        this.inputAccountPlanFilePath = inputAccountPlanFilePath;
-    }
-
-    public boolean isSkipInputFilesFirstLine() {
-        return skipInputFilesFirstLine;
-    }
-
-    public void setSkipInputFilesFirstLine(boolean skipInputFilesFirstLine) {
-        this.skipInputFilesFirstLine = skipInputFilesFirstLine;
-    }
-
     public String getOutputReportFilePath() {
         return outputReportFilePath;
     }
@@ -185,28 +124,12 @@ public class Config {
         this.outputReportFilePath = outputReportFilePath;
     }
 
-    public String getOutputScriptFilePath() {
-        return outputScriptFilePath;
-    }
-
-    public void setOutputScriptFilePath(String outputScriptFilePath) {
-        this.outputScriptFilePath = outputScriptFilePath;
-    }
-
     public String getOutputReportFileName() {
         return outputReportFileName;
     }
 
     public void setOutputReportFileName(String outputReportFileName) {
         this.outputReportFileName = outputReportFileName;
-    }
-
-    public String getOutputScriptFileName() {
-        return outputScriptFileName;
-    }
-
-    public void setOutputScriptFileName(String outputScriptFileName) {
-        this.outputScriptFileName = outputScriptFileName;
     }
 
 
@@ -298,8 +221,6 @@ public class Config {
 
                     Element element = (Element) node;
 
-                    readConfig.setGetDataViaSQL(Boolean.parseBoolean(element.getElementsByTagName("getDataViaSQL").item(0).getTextContent()));
-                    readConfig.setInsertViaSQL(Boolean.parseBoolean(element.getElementsByTagName("insertViaSQL").item(0).getTextContent()));
                     readConfig.setCorrectEntitiesCapitalization(Boolean.parseBoolean(element.getElementsByTagName("correctEntitiesCapitalization").item(0).getTextContent()));
                     readConfig.setVerboseOutput(Boolean.parseBoolean(element.getElementsByTagName("verboseOutput").item(0).getTextContent()));
                     readConfig.setLoadFilesFromCfg(Boolean.parseBoolean(element.getElementsByTagName("loadFilesFromCfg").item(0).getTextContent()));
@@ -318,11 +239,7 @@ public class Config {
                     Element element = (Element) node;
 
                     readConfig.setInputSaftFilePath(element.getElementsByTagName("inputSaftFilePath").item(0).getTextContent());
-                    readConfig.setInputEntitiesFilePath(element.getElementsByTagName("inputEntitiesFilePath").item(0).getTextContent());
-                    readConfig.setInputAccountPlanFilePath(element.getElementsByTagName("inputAccountPlanFilePath").item(0).getTextContent());
-                    readConfig.setSkipInputFilesFirstLine(Boolean.parseBoolean(element.getElementsByTagName("skipInputFilesFirstLine").item(0).getTextContent()));
                     readConfig.setOutputReportFilePath(element.getElementsByTagName("outputReportFilePath").item(0).getTextContent());
-                    readConfig.setOutputScriptFilePath(element.getElementsByTagName("outputScriptFilePath").item(0).getTextContent());
                 }
             }
 
@@ -356,19 +273,12 @@ public class Config {
     @Override
     public String toString() {
         return "Config{" +
-                "\ngetDataViaSQL=" + getDataViaSQL +
-                ",\n insertViaSQL=" + insertViaSQL +
-                ",\n correctEntitiesCapitalization=" + correctEntitiesCapitalization +
+                "\ncorrectEntitiesCapitalization=" + correctEntitiesCapitalization +
                 ",\n verboseOutput=" + verboseOutput +
                 ",\n loadFilesFromCfg=" + loadFilesFromCfg +
                 ",\n inputSaftFilePath='" + inputSaftFilePath + '\'' +
-                ",\n inputEntitiesFilePath='" + inputEntitiesFilePath + '\'' +
-                ",\n inputAccountPlanFilePath='" + inputAccountPlanFilePath + '\'' +
-                ",\n skipInputFilesFirstLine=" + skipInputFilesFirstLine +
                 ",\n outputReportFilePath='" + outputReportFilePath + '\'' +
-                ",\n outputScriptFilePath='" + outputScriptFilePath + '\'' +
                 ",\n outputReportFileName='" + outputReportFileName + '\'' +
-                ",\n outputScriptFileName='" + outputScriptFileName + '\'' +
                 ",\n dbUrl='" + dbUrl + '\'' +
                 ",\n dbName='" + dbName + '\'' +
                 ",\n dbUsername='" + dbUsername + '\'' +

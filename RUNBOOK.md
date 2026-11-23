@@ -48,8 +48,6 @@ If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a s
 
 | Setting | Value for normal use |
 |---|---|
-| `getDataViaSQL` | `true` |
-| `insertViaSQL` | `true` |
 | `correctEntitiesCapitalization` | `true` (turns `JOÃO SILVA LDA` into `João Silva Lda`) |
 | `verboseOutput` | `false` |
 | `loadFilesFromCfg` | `false` (you pick the SAF-T file in a window) |
@@ -57,6 +55,8 @@ If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a s
 | `database/url` | the SQL Server address (provided by IT) |
 | `database/name` | the **client + year** database: change it for every run (see step 2 below) |
 | `database/username`, `database/password` | SQL login (provided by IT) |
+
+An older `config.xml` may still contain `getDataViaSQL`, `insertViaSQL` and other file settings. They are no longer used and can stay or be deleted.
 
 > To open the folder, press `Win + R`, type `%APPDATA%\EntitiesCreator` and press Enter. Edit `config.xml` with Notepad.
 
@@ -70,10 +70,11 @@ If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a s
 - [ ] 2. `config.xml` points to the **right client and year**
 - [ ] 3. **Backup** of the company made in Sage
 - [ ] 4. Nobody else is working on that company's chart of accounts
-- [ ] 5. Tool run, no errors
-- [ ] 6. Report checked; manual clients created in Sage
-- [ ] 7. SAF-T imported into Sage
-- [ ] 8. Generic client account checked
+- [ ] 5. Dry run done; planned account numbers checked
+- [ ] 6. Real run done, no errors
+- [ ] 7. Report checked; manual clients created in Sage
+- [ ] 8. SAF-T imported into Sage
+- [ ] 9. Generic client account checked
 
 ### Step by step
 
@@ -86,12 +87,18 @@ If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a s
 
 4. **Make sure nobody else is creating clients or accounts** in that company while the tool runs.
 
-5. **Run the tool.** Double-click `Run.bat`.
+5. **Do a dry run first.** Double-click `Run.bat`.
    1. In the window that opens, choose the SAF-T `.xml` file.
-   2. Wait for the black console window to finish. It ends with `Successfully wrote SQL report file.`, a short summary, and `Press any key to continue…`.
-   3. If you see an error instead, **don't import the SAF-T**: go to [Troubleshooting](#5-troubleshooting-itdev-team).
+   2. The console asks `Dry run? Nothing will be written to the database. [Y/n]:`. Press **Enter**. Nothing is written to the database.
+   3. Wait for the console to finish. It ends with `Successfully wrote dry-run report file.`, a summary that starts with `DRY RUN - nothing was written to the database`, and `Press any key to continue…`.
+   4. Open `Entities_Report_DryRun.txt` in the SAF-T folder. Check the planned account numbers in **Entities To Create** and **Entities To Update (add client account)**: each one should be in the right letter group and follow on from the last existing account.
+   5. If something looks wrong, or you see an error, **stop**: don't do the real run and don't import the SAF-T. Go to [Troubleshooting](#5-troubleshooting-itdev-team).
 
-6. **Read the report.** Open `Entities_Report.txt` in the SAF-T folder. It has these sections:
+6. **Do the real run.** Double-click `Run.bat` again, choose the same SAF-T file, and this time type **`n`** and press Enter.
+   1. Wait for the console to finish. It ends with `Successfully wrote SQL report file.`, a short summary, and `Press any key to continue…`.
+   2. If you see an error instead, **don't import the SAF-T**: go to [Troubleshooting](#5-troubleshooting-itdev-team).
+
+7. **Read the report.** Open `Entities_Report.txt` in the SAF-T folder. It has these sections:
 
    | Section | What it means | What to do |
    |---|---|---|
@@ -102,17 +109,17 @@ If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a s
    | **Entities To Create External Market & Odd Letters** | Foreign clients, invalid NIFs, names starting with digits or accented letters, or full letter groups | **Create by hand** in Sage |
    | **Entities To Create Client Accounts Manually** | Existing entities with an invalid NIF or with no letter group | **Create the client account by hand** |
 
-   > The report is always called `Entities_Report.txt` and **overwrites** the previous one in the same folder. Rename it (e.g. `Entities_Report_LEL_2026-11.txt`) if you want to keep it. A planned change will stop this (see section 7).
+   > The report is always called `Entities_Report.txt` and **overwrites** the previous one in the same folder. Rename it (e.g. `Entities_Report_LEL_2026-11.txt`) if you want to keep it. A planned change will stop this (see section 7). The dry-run report has its own name, `Entities_Report_DryRun.txt`, so it never overwrites this one.
 
-7. **Create the manual clients in Sage** (from the last two lists, plus any "NOT Created/Updated").
+8. **Create the manual clients in Sage** (from the last two lists, plus any "NOT Created/Updated").
 
-8. **Import the SAF-T file** into Sage for Accountants as usual.
+9. **Import the SAF-T file** into Sage for Accountants as usual.
 
-9. **Check the generic client account.** No new invoices should be posted to it. If some are, the matching client was missed: correct those invoices and tell IT/dev.
+10. **Check the generic client account.** No new invoices should be posted to it. If some are, the matching client was missed: correct those invoices and tell IT/dev.
 
 ### Running it again
 
-You can run the tool again on the same SAF-T. Clients that already have a client account are skipped, so only the missing ones are processed.
+You can run the tool again on the same SAF-T. Clients that already have a client account are skipped, so only the missing ones are processed. A dry run can be repeated as often as you like: it never writes to the database.
 
 ---
 
@@ -126,6 +133,7 @@ The console shows the error message; Java errors also print a stack trace. There
 | `Erro na leitura da configuração!` | `config.xml` isn't valid XML | Fix the XML (check for unescaped `&` and unclosed tags) |
 | `NullPointerException` right after start, in `Config.readConfig` | A tag is missing from `config.xml` | Compare with the sample in the README; every tag must be present |
 | `Can't open SAF-T File!.` | The file window was cancelled | Run again and pick the file |
+| `Please answer y or n.` | The answer to the dry-run question wasn't Enter, `y`, `yes`, `n` or `no` | Answer again |
 | `SAF-T file not correct` | The chosen file isn't `.xml` | Pick the SAF-T XML |
 | `Connection is not valid`, `Login failed…`, `The TCP/IP connection … has failed` | Wrong server, database, user or password, or the server is unreachable | Check `database/*` in `config.xml`; check the network/VPN and the SQL Server service |
 | `Cannot open database "…"` | The database name doesn't exist | Check `database/name` (client code + year) |
@@ -183,7 +191,6 @@ Gaps in the numbering are risks that were removed after review (listed at the en
 | T1 | The report file name set in config is ignored, and the report always **overwrites** `Entities_Report.txt`. | The previous report is lost. | **Planned fix:** use the configured name; if the file exists, add ` (1)`, ` (2)`… as Windows does. Empty sections will also show a "no data" line. Until then, rename the report after each run. |
 | T2 | **Crash** (`NullPointerException`) when a SAF-T customer that exists in `Terce` has `CConC = NULL`. **High.** | The run stops while classifying, before anything is written, so nothing is created until that entity is fixed. | **Planned fix:** treat `NULL` as "no client account". Workaround: set the client account in Sage. |
 | T3 | SAF-T customers are read by **fixed element position** (5th = NIF, 7th = name). | Wrong NIFs/names if the SAF-T isn't indented or has a different element order. | **Planned fix:** read `CustomerTaxID` and `CompanyName` by tag name. |
-| T4 | The **CSV/script mode is incomplete**: it crashes when a SAF-T customer already exists, skips account-only updates, reads CSV columns by fixed position, doesn't cut names to 50 characters, and mixes up `.csv`/`.txt`. | Wrong or missing results if it's used. | **Planned fix:** remove the CSV/script mode; the tool becomes SQL-only. Until then, use SQL mode. |
 | T5 | The letter of each group under `21111` is taken from the **10th character of its description**. | A group with a different description gets the wrong letter or crashes the run. | **Planned fix:** check that each group is named `Clientes X` (X = one letter), take the letter from that, and report groups that don't match instead of crashing. |
 | T6 | **No `…999` check** when an existing entity (e.g. a supplier) gets a client account. **High.** | The account can land in the next letter's group (`211111999 + 1 = 211112000`). | **Planned fix:** apply the same check as for new entities and send these to the manual list. Until then, check the "Entities updated" section. |
 | T9 | `SqlController.logger` is never initialized. | A crash if closing a connection fails (rare). | **Planned fix**, together with the log file (O6). |
@@ -211,7 +218,7 @@ Gaps in the numbering are risks that were removed after review (listed at the en
 ### Removed after review
 
 - **B7, Consumidor Final:** not a risk (see the note in section 2).
-- **T7, T8, T10:** merged into T4, since the CSV/script mode is being removed.
+- **T4, CSV/script mode incomplete** (and T7, T8, T10, merged into it): fixed by removing the CSV/script mode; the tool is SQL-only, with a dry run instead of the old preview mode.
 - **O1, Windows only:** Sage for Accountants is Windows-only too; listed under Requirements instead.
 
 ---
