@@ -148,10 +148,10 @@ A consola mostra a mensagem de erro; os erros de Java mostram também um stack t
 Para compilar e instalar uma nova versão:
 
 ```powershell
-mvn clean package
+mvn package
 ```
 
-Copie `target\EntitiesCreator-1.0-SNAPSHOT.jar` para a pasta dos utilizadores com o nome `EntitiesCreator.jar`. O `Run.bat` contém:
+Copie `target\EntitiesCreator-<versão>.jar` (a versão do `pom.xml`, p. ex. `EntitiesCreator-1.0.0.jar`) para a pasta dos utilizadores com o nome `EntitiesCreator.jar`. O `Run.bat` contém:
 
 ```bat
 java -jar EntitiesCreator.jar

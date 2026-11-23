@@ -33,7 +33,7 @@ Java 23+ (the PC has JDK 25). Maven is not on PATH; use the copy bundled with In
 
 - Don't use `clean`: the folder is synced by OneDrive, which locks `target/test-classes`, so `mvn clean` fails.
   Add `-o` (offline) when the dependencies are already in `~/.m2`.
-- Output: `target/EntitiesCreator-1.0-SNAPSHOT.jar` (shaded, all dependencies included). Users run it as
+- Output: `target/EntitiesCreator-<version>.jar`, with `<version>` from `pom.xml` (e.g. `EntitiesCreator-1.0.0.jar`; shaded, all dependencies included). Users run it as
   `EntitiesCreator.jar` through `Run.bat`.
 - There are no automated tests yet (risk T11). Before saying a change is done, run the build above and report the result.
 - **Never run the tool itself against a real Sage database.** It writes directly to production data. Running it

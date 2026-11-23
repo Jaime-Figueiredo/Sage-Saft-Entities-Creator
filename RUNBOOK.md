@@ -148,10 +148,10 @@ The console shows the error message; Java errors also print a stack trace. There
 To build and deploy a new version:
 
 ```powershell
-mvn clean package
+mvn package
 ```
 
-Copy `target\EntitiesCreator-1.0-SNAPSHOT.jar` into the users' folder as `EntitiesCreator.jar`. `Run.bat` contains:
+Copy `target\EntitiesCreator-<version>.jar` (the version from `pom.xml`, e.g. `EntitiesCreator-1.0.0.jar`) into the users' folder as `EntitiesCreator.jar`. `Run.bat` contains:
 
 ```bat
 java -jar EntitiesCreator.jar

@@ -95,10 +95,12 @@ A NIF is accepted when it has exactly 9 digits and its check digit (mod 11) is c
 ## 4. Build
 
 ```powershell
-mvn clean package
+mvn package
 ```
 
-This produces a self-contained jar (dependencies included): `target/EntitiesCreator-1.0-SNAPSHOT.jar`.
+Don't add `clean`: the project folder is synced by OneDrive, which locks files under `target/`, so `mvn clean` fails.
+
+This produces a self-contained jar (dependencies included): `target/EntitiesCreator-<version>.jar`, where `<version>` is the `<version>` in `pom.xml` (e.g. `EntitiesCreator-1.0.0.jar`).
 
 ## 5. Configuration
 
@@ -163,7 +165,7 @@ Settings from older versions (`getDataViaSQL`, `insertViaSQL`, `inputEntitiesFil
 3. Run:
 
    ```powershell
-   java -jar target\EntitiesCreator-1.0-SNAPSHOT.jar
+   java -jar target\EntitiesCreator-<version>.jar
    ```
 
 4. If `loadFilesFromCfg=false`, pick the SAF-T file in the dialog.
