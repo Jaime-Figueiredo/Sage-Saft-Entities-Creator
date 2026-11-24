@@ -186,7 +186,7 @@ public class EntitiesProcessing {
         return new String(chars);
     }
 
-    private static boolean validateNIF(String nif) {
+    static boolean validateNIF(String nif) {
         if (nif.matches("[0-9]+") && nif.length()==9) {
             int controlDigit = Integer.parseInt(nif.substring(8,9));
             String[] nifArray = nif.split("(?!^)");
