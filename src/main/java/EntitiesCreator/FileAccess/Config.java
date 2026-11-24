@@ -33,7 +33,8 @@ public class Config {
             + "        <clientCode>LEL</clientCode>\n"
             + "        <year>2026</year>\n"
             + "        <username>DataBaseAccessUsername</username>\n"
-            + "        <password>DataBaseAccessPassword</password>        \n"
+            + "        <!-- Leave empty: the tool asks for the password and saves it here encrypted -->\n"
+            + "        <password></password>\n"
             + "    </database>\n"
             + "</root>";
 
@@ -55,6 +56,7 @@ public class Config {
     private String year;
     private String dbUsername;
     private String dbPassword;
+    private boolean passwordMissing;
     //End DataBase Configurations
 
 
@@ -202,6 +204,15 @@ public class Config {
         this.dbPassword = dbPassword;
     }
 
+    /** True when config.xml has no password yet: the tool runs the password setup instead of a normal run. */
+    public boolean isPasswordMissing() {
+        return passwordMissing;
+    }
+
+    public void setPasswordMissing(boolean passwordMissing) {
+        this.passwordMissing = passwordMissing;
+    }
+
 
 
     /**
@@ -303,7 +314,13 @@ public class Config {
                     readConfig.setClientCode(clientCode.toUpperCase());
                     readConfig.setYear(year);
                     readConfig.setDbUsername(element.getElementsByTagName("username").item(0).getTextContent());
-                    readConfig.setDbPassword(element.getElementsByTagName("password").item(0).getTextContent());
+                    // S1: the password is stored DPAPI-encrypted; an empty one starts the password setup
+                    String storedPassword = optionalText(element, "password");
+                    if (storedPassword == null) {
+                        readConfig.setPasswordMissing(true);
+                    } else {
+                        readConfig.setDbPassword(PasswordProtection.decrypt(storedPassword));
+                    }
                 }
             }
 
@@ -339,7 +356,7 @@ public class Config {
                 ",\n year='" + year + '\'' +
                 ",\n dbName='" + getDbName() + '\'' +
                 ",\n dbUsername='" + dbUsername + '\'' +
-                ",\n dbPassword='" + dbPassword + '\'' +
+                ",\n dbPassword='" + (dbPassword == null || dbPassword.isEmpty() ? "" : "********") + '\'' + // S2
                 '}';
     }
 }

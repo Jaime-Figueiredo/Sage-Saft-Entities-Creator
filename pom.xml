@@ -27,6 +27,12 @@
         <version>13.4.0.jre11</version>
         <scope>compile</scope>
     </dependency>
+    <!-- Windows DPAPI (Crypt32Util) to encrypt the database password in config.xml (S1) -->
+    <dependency>
+        <groupId>net.java.dev.jna</groupId>
+        <artifactId>jna-platform</artifactId>
+        <version>5.14.0</version>
+    </dependency>
 </dependencies>
     <build>
         <plugins>
@@ -48,6 +54,18 @@
                                         <exclude>META-INF/*.SF</exclude>
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                                <!-- The tool only runs on Windows: keep only JNA's Windows native libraries -->
+                                <filter>
+                                    <artifact>net.java.dev.jna:jna</artifact>
+                                    <excludes>
+                                        <exclude>com/sun/jna/aix-*/**</exclude>
+                                        <exclude>com/sun/jna/darwin-*/**</exclude>
+                                        <exclude>com/sun/jna/linux-*/**</exclude>
+                                        <exclude>com/sun/jna/sunos-*/**</exclude>
+                                        <exclude>com/sun/jna/freebsd-*/**</exclude>
+                                        <exclude>com/sun/jna/openbsd-*/**</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

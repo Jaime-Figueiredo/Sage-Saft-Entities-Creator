@@ -5,6 +5,7 @@ import EntitiesCreator.DataBaseAccess.DatabaseCheck;
 import EntitiesCreator.DataBaseAccess.SqlController;
 import EntitiesCreator.FileAccess.Config;
 import EntitiesCreator.FileAccess.LogFile;
+import EntitiesCreator.FileAccess.PasswordProtection;
 import EntitiesCreator.Processing.AccountsProcessing;
 import EntitiesCreator.Processing.EntitiesProcessing;
 import EntitiesCreator.Processing.Reporting;
@@ -14,12 +15,15 @@ import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.BufferedReader;
+import java.io.Console;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.nio.file.Path;
 import java.time.Year;
+import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -64,6 +68,11 @@ public class Main {
                         + readConfig.getError().getMessage());
                 System.exit(-1);
                 break;
+        }
+
+        //No password in config.xml yet: password setup mode (S1), then close
+        if (config.isPasswordMissing()) {
+            System.exit(runPasswordSetup(Path.of(configFilePath, "config.xml")) ? 0 : -1);
         }
 
         File inputSaftFile = null;
@@ -227,6 +236,53 @@ public class Main {
             System.out.println("Real run: entities and accounts will be written to the database.");
         }
         return dryRun;
+    }
+
+    /**
+     * Password setup mode (S1): asks for the database password twice, encrypts it with Windows DPAPI for
+     * this Windows user and saves it in config.xml. Returns true when it was saved.
+     */
+    private static boolean runPasswordSetup(Path configFile) {
+        System.out.println("Password setup: config.xml has no database password.");
+        System.out.println("It will be saved encrypted for this Windows user; only this user on this PC can use it.");
+        char[] first = readPassword("Database password: ");
+        if (first == null || first.length == 0) {
+            System.out.println("No password entered. Nothing was saved.");
+            return false;
+        }
+        char[] second = readPassword("Repeat the password: ");
+        if (second == null || !Arrays.equals(first, second)) {
+            System.out.println("The passwords don't match. Nothing was saved.");
+            return false;
+        }
+        try {
+            PasswordProtection.saveToConfig(configFile, PasswordProtection.encrypt(first));
+            System.out.println("Password saved encrypted in " + configFile + ". Run the tool again to start.");
+            return true;
+        } catch (IOException | RuntimeException e) {
+            System.out.println("Can't save the password: " + e.getMessage());
+            return false;
+        } finally {
+            Arrays.fill(first, ' ');
+            if (second != null) {
+                Arrays.fill(second, ' ');
+            }
+        }
+    }
+
+    /** Reads a password without echo when a console is available; otherwise reads a visible line. */
+    private static char[] readPassword(String prompt) {
+        Console systemConsole = System.console();
+        if (systemConsole != null) {
+            return systemConsole.readPassword(prompt);
+        }
+        System.out.print(prompt + "(input will be visible) ");
+        try {
+            String line = console.readLine();
+            return line == null ? null : line.toCharArray();
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     /** One reader for all console questions, so no typed-ahead input is lost between them. */
