@@ -99,6 +99,9 @@ public class EntitiesInteraction {
     }
 
     public static OpResult<EntityClass> updateClientAccountEntity(EntityClass entityClass) throws SQLException {
+
+        entityClass.trimName(); //Trim entity name to 50 char (it becomes the Conta description)
+
         Connection connection = SqlController.GetConnection();
         PreparedStatement preparedStatementEntities = null;
         PreparedStatement preparedStatementAccounts = null;

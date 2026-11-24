@@ -42,8 +42,11 @@ public class EntityClass {
                 '}';
     }
 
+    /**
+     * True when the entity has a client account. A NULL or blank CConC counts as no client account (T2).
+     */
     public boolean hasClientAccount() {
-        return !clientAccount.isEmpty();
+        return clientAccount != null && !clientAccount.isBlank();
     }
 
     public String trimName(){

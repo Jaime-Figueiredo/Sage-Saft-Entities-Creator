@@ -63,7 +63,7 @@ public class AccountsProcessing {
             Map.Entry<String, EntityClass> entry = iterator2.next();
             String clientLetter = entry.getValue().getName().substring(0, 1).toLowerCase();
             String lastAccount = LastClientAccounts.get(clientLetter);
-            if (lastAccount == null) {
+            if (lastAccount == null || lastAccount.endsWith("999")) { // T6: letter group full -> manual
                 EntitiesProcessing.getEntitiesToAddClientAccountsManually().put(entry.getKey(), entry.getValue());
                 iterator2.remove();
                 continue;
