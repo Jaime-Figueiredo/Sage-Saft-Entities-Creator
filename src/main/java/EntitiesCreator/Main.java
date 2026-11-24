@@ -3,6 +3,7 @@ package EntitiesCreator;
 import EntitiesCreator.Classes.OpResult;
 import EntitiesCreator.DataBaseAccess.SqlController;
 import EntitiesCreator.FileAccess.Config;
+import EntitiesCreator.FileAccess.LogFile;
 import EntitiesCreator.Processing.AccountsProcessing;
 import EntitiesCreator.Processing.EntitiesProcessing;
 import EntitiesCreator.Processing.Reporting;
@@ -17,14 +18,14 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Main {
 
-    private static Config config = Config.getInstance();
+    private static final Logger logger = Logger.getLogger(Main.class.getName());
 
-    //Default Values
-    private static final String DEFAULT_REPORT_FILENAME = "Entities_Report.txt";
-    private static final String DEFAULT_DRYRUN_REPORT_FILENAME = "Entities_Report_DryRun.txt";
+    private static Config config = Config.getInstance();
 
 
 
@@ -138,17 +139,16 @@ public class Main {
 
         boolean dryRun = askDryRun();
 
-        //Checking output report file name
-        if (config.getOutputReportFileName() == null || config.getOutputReportFileName().isEmpty()) {
-
+        //Checking output report file name (T1): name from config or default, "_DryRun" for a dry run, " (n)" if it exists
+        if (config.getOutputReportFileName() == null || config.getOutputReportFileName().isBlank()) {
             System.out.println("No report output file name specified, using default file name.");
-
-            String defaultName = dryRun ? DEFAULT_DRYRUN_REPORT_FILENAME : DEFAULT_REPORT_FILENAME;
-            reportOutputFile = new File(reportOutputFile.getPath() + "/" + defaultName);
-
-        }else {
-            reportOutputFile = new File(reportOutputFile.getPath() + "/" +config.getOutputReportFileName());
         }
+        reportOutputFile = Reporting.reportFile(reportOutputFile, config.getOutputReportFileName(), dryRun);
+        System.out.println("Report file: " + reportOutputFile.getPath());
+
+        //Log file next to the report, same name with ".log" (O6)
+        LogFile.start(new File(reportOutputFile.getParentFile(), Reporting.baseName(reportOutputFile.getName()) + ".log"));
+        logger.info((dryRun ? "Dry run" : "Real run") + ", SAF-T file " + inputSaftFile.getName() + ", report " + reportOutputFile.getName());
 
         System.out.println("\n\n\n");
         try {
@@ -167,10 +167,13 @@ public class Main {
                 System.out.println("\n\n\n");
                 Reporting.printShortOutput(dryRun);
             }
-        } catch (ParserConfigurationException | IOException | SQLException | SAXException e) {
-            System.out.println(e.getMessage());
-            throw new RuntimeException(e);
+        } catch (ParserConfigurationException | IOException | SQLException | SAXException | RuntimeException e) {
+            System.out.println("The run stopped with an error: " + e.getMessage());
+            logger.log(Level.SEVERE, "The run stopped with an error", e);
+            LogFile.stop();
+            System.exit(1);
         }
+        LogFile.stop();
 
     }
 

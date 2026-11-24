@@ -9,7 +9,7 @@ import java.util.logging.Logger;
 public class SqlController {
 
     //<editor-fold desc="Variáveis" defaultstate="collapsed">
-    private static Logger logger = null;
+    private static final Logger logger = Logger.getLogger(SqlController.class.getName());
     private static String connectionUrl = "";
 
 

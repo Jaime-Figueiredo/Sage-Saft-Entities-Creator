@@ -240,6 +240,8 @@ public class Config {
 
                     readConfig.setInputSaftFilePath(element.getElementsByTagName("inputSaftFilePath").item(0).getTextContent());
                     readConfig.setOutputReportFilePath(element.getElementsByTagName("outputReportFilePath").item(0).getTextContent());
+                    Node reportName = element.getElementsByTagName("outputReportFileName").item(0);
+                    readConfig.setOutputReportFileName(reportName == null ? null : reportName.getTextContent()); // T1
                 }
             }
 
