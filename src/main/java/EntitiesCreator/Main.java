@@ -1,6 +1,7 @@
 package EntitiesCreator;
 
 import EntitiesCreator.Classes.OpResult;
+import EntitiesCreator.DataBaseAccess.DatabaseCheck;
 import EntitiesCreator.DataBaseAccess.SqlController;
 import EntitiesCreator.FileAccess.Config;
 import EntitiesCreator.FileAccess.LogFile;
@@ -18,6 +19,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.Year;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -58,7 +61,7 @@ public class Main {
                 break;
             default:
                 System.out.println("Erro na leitura da configuração!\n"
-                        + readConfig.getError().toString());
+                        + readConfig.getError().getMessage());
                 System.exit(-1);
                 break;
         }
@@ -137,7 +140,42 @@ public class Main {
             throw new RuntimeException(e);
         }
 
+        //Check that it is a Sage company database the tool can write to (validity + O3 schema check)
+        try {
+            List<String> problems = DatabaseCheck.check();
+            if (!problems.isEmpty()) {
+                System.out.println("Database " + config.getDbName() + " can't be used:");
+                for (String problem : problems) {
+                    System.out.println("  - " + problem);
+                }
+                System.exit(-1);
+            }
+        } catch (SQLException | IOException e) {
+            System.out.println("Can't check database " + config.getDbName() + ": " + e.getMessage());
+            System.exit(-1);
+        }
+
+        //Show client and year, warn if the year is not the current one, and ask to confirm
+        System.out.println();
+        System.out.println("Client:   " + config.getClientCode());
+        System.out.println("Year:     " + config.getYear());
+        System.out.println("Database: " + config.getDbName());
+        String currentYear = String.valueOf(Year.now().getValue());
+        if (!currentYear.equals(config.getYear())) {
+            System.out.println("WARNING: the database year (" + config.getYear() + ") is not the current year (" + currentYear + ").");
+        }
+        if (!askYesNo("Is this the right client and year?", false)) {
+            System.out.println("Cancelled. Set <clientCode> and <year> in config.xml and run again.");
+            System.exit(0);
+        }
+
         boolean dryRun = askDryRun();
+
+        //A real run writes to the database: ask whether the Sage backup was done
+        if (!dryRun && !askYesNo("Was a Sage backup of this company made before this run?", false)) {
+            System.out.println("Cancelled. Make a Sage backup of the company first, then run again.");
+            System.exit(0);
+        }
 
         //Checking output report file name (T1): name from config or default, "_DryRun" for a dry run, " (n)" if it exists
         if (config.getOutputReportFileName() == null || config.getOutputReportFileName().isBlank()) {
@@ -182,38 +220,47 @@ public class Main {
      * When no answer can be read (no console input), it is a dry run, so nothing is ever written by accident.
      */
     private static boolean askDryRun() {
-        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
-        boolean dryRun;
-        while (true) {
-            System.out.print("Dry run? Nothing will be written to the database. [Y/n]: ");
-            String answer;
-            try {
-                answer = in.readLine();
-            } catch (IOException e) {
-                answer = null;
-            }
-            if (answer == null) {
-                System.out.println();
-                dryRun = true;
-                break;
-            }
-            answer = answer.trim().toLowerCase();
-            if (answer.isEmpty() || answer.equals("y") || answer.equals("yes")) {
-                dryRun = true;
-                break;
-            }
-            if (answer.equals("n") || answer.equals("no")) {
-                dryRun = false;
-                break;
-            }
-            System.out.println("Please answer y or n.");
-        }
+        boolean dryRun = askYesNo("Dry run? Nothing will be written to the database.", true);
         if (dryRun) {
             System.out.println("Dry run: nothing will be written to the database.");
         } else {
             System.out.println("Real run: entities and accounts will be written to the database.");
         }
         return dryRun;
+    }
+
+    /** One reader for all console questions, so no typed-ahead input is lost between them. */
+    private static final BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
+
+    /**
+     * Asks a yes/no question. Enter gives the default; "y"/"yes" and "n"/"no" are accepted.
+     * When no answer can be read (no console input), the default is used.
+     */
+    private static boolean askYesNo(String question, boolean defaultYes) {
+        while (true) {
+            System.out.print(question + (defaultYes ? " [Y/n]: " : " [y/N]: "));
+            String answer;
+            try {
+                answer = console.readLine();
+            } catch (IOException e) {
+                answer = null;
+            }
+            if (answer == null) {
+                System.out.println();
+                return defaultYes;
+            }
+            answer = answer.trim().toLowerCase();
+            if (answer.isEmpty()) {
+                return defaultYes;
+            }
+            if (answer.equals("y") || answer.equals("yes")) {
+                return true;
+            }
+            if (answer.equals("n") || answer.equals("no")) {
+                return false;
+            }
+            System.out.println("Please answer y or n.");
+        }
     }
 
 

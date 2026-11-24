@@ -30,7 +30,8 @@ public class Config {
             + "    </files>\n"
             + "    <database>\n"
             + "        <url>DataBaseURL</url>\n"
-            + "        <name>DataBaseName</name>\n"
+            + "        <clientCode>LEL</clientCode>\n"
+            + "        <year>2026</year>\n"
             + "        <username>DataBaseAccessUsername</username>\n"
             + "        <password>DataBaseAccessPassword</password>        \n"
             + "    </database>\n"
@@ -50,7 +51,8 @@ public class Config {
 
     //DataBase Configurations
     private String dbUrl;
-    private String dbName;
+    private String clientCode;
+    private String year;
     private String dbUsername;
     private String dbPassword;
     //End DataBase Configurations
@@ -71,7 +73,8 @@ public class Config {
         this.outputReportFileName = null;
 
         this.dbUrl = null;
-        this.dbName = null;
+        this.clientCode = null;
+        this.year = null;
         this.dbUsername = null;
         this.dbPassword = null;
 
@@ -142,12 +145,45 @@ public class Config {
         this.dbUrl = dbUrl;
     }
 
-    public String getDbName() {
-        return dbName;
+    /** Suffix of the Sage for Accountants accounting database name (e.g. LEL2026ACtb). */
+    public static final String DB_NAME_SUFFIX = "ACtb";
+
+    public String getClientCode() {
+        return clientCode;
     }
 
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
+    public void setClientCode(String clientCode) {
+        this.clientCode = clientCode;
+    }
+
+    public String getYear() {
+        return year;
+    }
+
+    public void setYear(String year) {
+        this.year = year;
+    }
+
+    /** The company database name, built from the client code and the year: client code + year + "ACtb". */
+    public String getDbName() {
+        return buildDbName(clientCode, year);
+    }
+
+    public static String buildDbName(String clientCode, String year) {
+        return clientCode + year + DB_NAME_SUFFIX;
+    }
+
+    /**
+     * Checks the client code (letters and digits) and the year (4 digits).
+     * @throws IllegalArgumentException with a message for the operator
+     */
+    static void validateClientAndYear(String clientCode, String year) {
+        if (clientCode == null || !clientCode.matches("[A-Za-z0-9]+")) {
+            throw new IllegalArgumentException("<clientCode> in <database> must be the Sage client code (letters and digits), e.g. LEL.");
+        }
+        if (year == null || !year.matches("[0-9]{4}")) {
+            throw new IllegalArgumentException("<year> in <database> must be a 4-digit year, e.g. 2026.");
+        }
     }
 
     public String getDbUsername() {
@@ -257,7 +293,15 @@ public class Config {
                     Element element = (Element) node;
 
                     readConfig.setDbUrl(element.getElementsByTagName("url").item(0).getTextContent());
-                    readConfig.setDbName(element.getElementsByTagName("name").item(0).getTextContent());
+                    String clientCode = optionalText(element, "clientCode");
+                    String year = optionalText(element, "year");
+                    if (clientCode == null && year == null && element.getElementsByTagName("name").getLength() > 0) {
+                        throw new IllegalArgumentException("config.xml uses the old <name> setting. Replace <name> in <database> with "
+                                + "<clientCode> (e.g. LEL) and <year> (e.g. 2026); the database name is built from them.");
+                    }
+                    validateClientAndYear(clientCode, year);
+                    readConfig.setClientCode(clientCode.toUpperCase());
+                    readConfig.setYear(year);
                     readConfig.setDbUsername(element.getElementsByTagName("username").item(0).getTextContent());
                     readConfig.setDbPassword(element.getElementsByTagName("password").item(0).getTextContent());
                 }
@@ -266,10 +310,19 @@ public class Config {
 
             configResult = new OpResult<>(OpResult.Type.SUCCESS, readConfig);
             return configResult;
-        } catch (ParserConfigurationException | SAXException | IOException e) {
+        } catch (ParserConfigurationException | SAXException | IOException | IllegalArgumentException e) {
             configResult = new OpResult<>(OpResult.Type.EX_ERROR, e);
             return configResult;
         }
+    }
+
+    /** The trimmed text of the first element with this tag name under parent, or null when missing or empty. */
+    private static String optionalText(Element parent, String tagName) {
+        Node node = parent.getElementsByTagName(tagName).item(0);
+        if (node == null || node.getTextContent() == null || node.getTextContent().isBlank()) {
+            return null;
+        }
+        return node.getTextContent().strip();
     }
 
     @Override
@@ -282,7 +335,9 @@ public class Config {
                 ",\n outputReportFilePath='" + outputReportFilePath + '\'' +
                 ",\n outputReportFileName='" + outputReportFileName + '\'' +
                 ",\n dbUrl='" + dbUrl + '\'' +
-                ",\n dbName='" + dbName + '\'' +
+                ",\n clientCode='" + clientCode + '\'' +
+                ",\n year='" + year + '\'' +
+                ",\n dbName='" + getDbName() + '\'' +
                 ",\n dbUsername='" + dbUsername + '\'' +
                 ",\n dbPassword='" + dbPassword + '\'' +
                 '}';
