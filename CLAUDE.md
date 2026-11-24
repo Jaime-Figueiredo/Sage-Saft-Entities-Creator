@@ -17,15 +17,18 @@ place of the chart of accounts, so that the SAF-T import doesn't post their invo
 src/main/java/EntitiesCreator/
   Main.java            entry point: config, file selection, validation, pipeline
   Classes/             Account (chart-of-accounts tree), EntityClass, OpResult
-  DataBaseAccess/      SqlController (JDBC), EntitiesInteraction (Terce + Conta), AccountsInteraction (Conta)
-  FileAccess/          Config (%APPDATA%\EntitiesCreator\config.xml, singleton)
+  DataBaseAccess/      SqlController (JDBC), EntitiesInteraction (Terce + Conta), AccountsInteraction (Conta),
+                       DatabaseCheck (startup schema/validity check)
+  FileAccess/          Config (%APPDATA%\EntitiesCreator\config.xml, singleton), LogFile, PasswordProtection (DPAPI)
   Processing/          EntitiesProcessing, AccountsProcessing, Reporting
+src/main/resources/    sage-schema.sql: SSMS CREATE TABLE export of Terce/Conta (no USE line), packaged in the jar
+src/test/java/         JUnit 5 unit tests (no database access)
 src/Files/             LOCAL DATA ONLY (real SAF-T files, exports, reports). Only Run.bat is tracked.
 ```
 
 ## Commands
 
-Java 23+ (the PC has JDK 25). Maven is not on PATH; use the copy bundled with IntelliJ:
+Java 21+ (compiled with `release` 21; the PC has JDK 25). Maven is not on PATH; use the copy bundled with IntelliJ:
 
 ```
 "/c/Program Files/JetBrains/IntelliJ IDEA 2024.3.2.2/plugins/maven/lib/maven3/bin/mvn" -q package
@@ -35,7 +38,9 @@ Java 23+ (the PC has JDK 25). Maven is not on PATH; use the copy bundled with In
   Add `-o` (offline) when the dependencies are already in `~/.m2`.
 - Output: `target/EntitiesCreator-<version>.jar`, with `<version>` from `pom.xml` (e.g. `EntitiesCreator-1.0.0.jar`; shaded, all dependencies included). Users run it as
   `EntitiesCreator.jar` through `Run.bat`.
-- There are no automated tests yet (risk T11). Before saying a change is done, run the build above and report the result.
+- `package` runs the unit tests; they don't touch the database. Before saying a change is done, run the build above
+  and report the result. After changing the compiler target, delete `target/classes` first (incremental builds keep
+  stale class files).
 - **Never run the tool itself against a real Sage database.** It writes directly to production data. Running it
   is the user's call, on a database they choose, after a Sage backup.
 

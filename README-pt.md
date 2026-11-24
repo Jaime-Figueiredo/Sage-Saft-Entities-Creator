@@ -36,6 +36,8 @@ Criar os clientes em falta **antes** de importar o SAF-T. O EntitiesCreator auto
 
 4. **Atribui o número de conta.** A primeira letra do nome do cliente escolhe o grupo dessa letra dentro de `21111` (p. ex. o grupo com a descrição `Clientes A`). A nova conta é a última conta do grupo + 1, ou `<grupo>001` se o grupo estiver vazio.
 5. **Grava o resultado** diretamente na base de dados ou, num **teste (dry run)**, não grava nada e apenas mostra o plano no relatório (a ferramenta pergunta ao arrancar).
+
+   Antes do passo 1, a ferramenta verifica que a base de dados é uma base de dados de empresa do Sage onde pode gravar, mostra o cliente e o ano e pede confirmação; uma execução real pergunta também se a cópia de segurança no Sage foi feita.
 6. **Gera um relatório final** com o que foi criado, o que falhou e o que tem de ser feito à mão.
 
 Depois, importa-se o ficheiro SAF-T no Sage for Accountants como habitualmente.
@@ -85,11 +87,11 @@ Um NIF é aceite quando tem exatamente 9 dígitos e o dígito de controlo (módu
 ## 3. Requisitos
 
 - **Windows** (a configuração fica em `%APPDATA%`)
-- **Java 23** ou superior (JRE para executar; JDK + Maven para compilar)
+- **Java 21** ou superior (JRE para executar; JDK + Maven para compilar)
 - Acesso **SQL Server** à base de dados do cliente no Sage for Accountants
 - O plano de contas tem de seguir esta estrutura:
   - existe a conta `21111` (clientes do mercado nacional);
-  - dentro dela há uma conta de grupo por letra, cuja descrição tem a letra na 10.ª posição, p. ex. `Clientes A`, `Clientes B`, …;
+  - dentro dela há uma conta de grupo por letra, com a descrição `Clientes X` (X = uma letra), p. ex. `Clientes A`, `Clientes B`, …; os grupos com outro nome não são usados e aparecem no relatório;
   - as contas de cliente são o número do grupo + 3 dígitos (`001`–`999`).
 
 ## 4. Compilação
@@ -99,6 +101,8 @@ mvn package
 ```
 
 Não acrescente `clean`: a pasta do projeto é sincronizada pelo OneDrive, que bloqueia ficheiros em `target/`, por isso o `mvn clean` falha.
+
+O `mvn package` corre também os testes unitários (`src/test/java`); a compilação falha se algum falhar.
 
 Gera um jar autónomo (com as dependências incluídas): `target/EntitiesCreator-<versão>.jar`, em que `<versão>` é a `<version>` do `pom.xml` (p. ex. `EntitiesCreator-1.0.0.jar`).
 
@@ -123,9 +127,11 @@ Na **primeira execução**, se o ficheiro não existir, o programa cria um fiche
     </files>
     <database>
         <url>DataBaseURL</url>
-        <name>DataBaseName</name>
+        <clientCode>LEL</clientCode>
+        <year>2026</year>
         <username>DataBaseAccessUsername</username>
-        <password>DataBaseAccessPassword</password>
+        <!-- Leave empty: the tool asks for the password and saves it here encrypted -->
+        <password></password>
     </database>
 </root>
 ```
@@ -144,24 +150,28 @@ Na **primeira execução**, se o ficheiro não existir, o programa cria um fiche
 |---|---|
 | `inputSaftFilePath` | Ficheiro SAF-T (PT) em XML. |
 | `outputReportFilePath` | Pasta do relatório. Se vazio, usa a pasta do SAF-T. É criada se não existir. |
-| `outputReportFileName` | ⚠️ Atualmente **ignorado**: são sempre usados os nomes por omissão `Entities_Report.txt` (execução real) e `Entities_Report_DryRun.txt` (teste) (ver risco T1). |
+| `outputReportFileName` | Nome do relatório. Se vazio, `Entities_Report.txt`. Um teste acrescenta `_DryRun` antes da extensão. Se o ficheiro já existir, acrescenta ` (1)`, ` (2)`…. O ficheiro de log fica com o mesmo nome e extensão `.log`. |
 
 ### `database`
 
 | Parâmetro | Significado |
 |---|---|
 | `url` | Servidor SQL Server (e instância/porta), p. ex. `SERVIDOR\SQLEXPRESS` ou `10.0.0.5:1433`. |
-| `name` | Nome da base de dados. **É isto que escolhe o cliente e o ano.** Confirme-o antes de cada execução. |
-| `username` / `password` | Utilizador SQL Server. |
+| `clientCode` | Código do cliente no Sage, letras e dígitos (p. ex. `LEL`). |
+| `year` | Ano, 4 dígitos (p. ex. `2026`). **O código do cliente e o ano escolhem a base de dados**: `<clientCode><year>ACtb`, p. ex. `LEL2026ACtb`. Confirme-os antes de cada execução. |
+| `username` | Utilizador SQL Server. |
+| `password` | Deixe **vazio** da primeira vez: a ferramenta pede a password (duas vezes), guarda-a cifrada com o DPAPI do Windows (`dpapi:…`) e termina. Execute outra vez para começar. O valor cifrado só funciona para o mesmo utilizador do Windows no mesmo PC. Uma password em texto simples é recusada. |
 
-A ligação é testada antes de começar o processamento.
+O antigo parâmetro `<name>` já não é usado: se o `config.xml` ainda o tiver em vez de `<clientCode>` e `<year>`, a ferramenta para e indica-o.
+
+Antes de começar o processamento, a ferramenta testa a ligação e depois verifica a base de dados: as colunas de `Terce` e `Conta` têm de corresponder ao `sage-schema.sql` (uma exportação das duas tabelas feita no SSMS, incluída no jar; só são comparadas as colunas que a ferramenta usa) e a conta `21111` tem de existir. Se algo estiver errado, lista os problemas e para.
 
 Os parâmetros de versões anteriores (`getDataViaSQL`, `insertViaSQL`, `inputEntitiesFilePath`, `inputAccountPlanFilePath`, `skipInputFilesFirstLine`, `outputScriptFilePath`, `outputScriptFileName`) já não são usados. Se ainda estiverem no seu `config.xml`, são ignorados.
 
 ## 6. Utilização
 
 1. Exporte o ficheiro SAF-T do cliente e do período.
-2. Defina `database/name` com a base de dados desse cliente **para o ano certo**.
+2. Defina `database/clientCode` e `database/year` com esse cliente e **o ano certo**.
 3. Execute:
 
    ```powershell
@@ -169,16 +179,29 @@ Os parâmetros de versões anteriores (`getDataViaSQL`, `insertViaSQL`, `inputEn
    ```
 
 4. Se `loadFilesFromCfg=false`, escolha o ficheiro SAF-T na janela de seleção.
-5. Responda à pergunta inicial (em inglês):
+5. Confirme o cliente, o ano e a base de dados que a ferramenta mostra (e o aviso, se o ano não for o atual), e responda (em inglês):
+
+   ```text
+   Is this the right client and year? [y/N]:
+   ```
+
+   `y` ou `yes` continua; Enter, `n` ou `no` cancela.
+6. Responda à pergunta do teste:
 
    ```text
    Dry run? Nothing will be written to the database. [Y/n]:
    ```
 
-   Enter, `y` ou `yes` → **teste** (não grava nada). `n` ou `no` → **execução real**. Se não for possível ler a resposta, a ferramenta faz um teste.
-6. Leia o resumo na consola e o relatório. Depois de um teste, confirme os números de conta previstos e volte a executar respondendo `n`.
-7. Crie à mão os clientes indicados como "manuais".
-8. **Importe o ficheiro SAF-T** no Sage for Accountants.
+   Enter, `y` ou `yes` → **teste** (não grava nada). `n` ou `no` → **execução real**, que pergunta depois:
+
+   ```text
+   Was a Sage backup of this company made before this run? [y/N]:
+   ```
+
+   Só `y` ou `yes` continua; qualquer outra resposta cancela. Se não for possível ler a resposta, as perguntas de confirmação e da cópia de segurança cancelam e a pergunta do teste faz um teste.
+7. Leia o resumo na consola e o relatório. Depois de um teste, confirme os números de conta previstos e volte a executar respondendo `n`.
+8. Crie à mão os clientes indicados como "manuais".
+9. **Importe o ficheiro SAF-T** no Sage for Accountants.
 
 A ferramenta lê e grava sempre na base de dados (SQL). A leitura de exportações CSV e a geração do ficheiro de script foram removidas (risco T4).
 
@@ -186,7 +209,7 @@ A ferramenta lê e grava sempre na base de dados (SQL). A leitura de exportaçõ
 
 ### Relatório (`Entities_Report.txt`, execução real)
 
-O relatório tem estas secções, por esta ordem (títulos tal como aparecem no ficheiro, em inglês):
+O nome do ficheiro vem de `outputReportFileName` (por omissão `Entities_Report.txt`); se o ficheiro já existir, acrescenta ` (1)`, ` (2)`…, por isso os relatórios anteriores são mantidos. O relatório tem estas secções, por esta ordem (títulos tal como aparecem no ficheiro, em inglês). Uma secção sem conteúdo mostra `(no data)`.
 
 | Secção | Cada linha | Significado | O que fazer |
 |---|---|---|---|
@@ -195,7 +218,9 @@ O relatório tem estas secções, por esta ordem (títulos tal como aparecem no 
 | Entities updated | `NIF : conta : nome` | Entidades existentes (p. ex. fornecedores) a que foi acrescentada conta de cliente | Confirmar uma no Sage |
 | Entities NOT Updated | `NIF : conta : nome : erro` | Não foi possível acrescentar a conta de cliente; revertido | Criar a conta à mão; ver a consola |
 | Entities To Create External Market & Odd Letters | `NIF : nome` | Clientes novos com NIF PT inválido (inclui estrangeiros), nome começado por número ou letra acentuada, ou grupo de letra cheio | Criar o cliente e a conta à mão |
-| Entities To Create Client Accounts Manually | `NIF : nome` | Entidades existentes com NIF inválido ou sem grupo de letra correspondente | Criar a conta de cliente à mão |
+| Entities To Create Client Accounts Manually | `NIF : nome` | Entidades existentes com NIF inválido, sem grupo de letra correspondente, ou com o grupo da letra cheio | Criar a conta de cliente à mão |
+| SAF-T Customers Skipped (missing CustomerTaxID or CompanyName) | `CustomerID : NIF : nome` | Clientes do SAF-T sem NIF ou sem nome; não são tratados | Verificar o SAF-T; criar o cliente à mão se for preciso |
+| Account Groups Under 21111 Not Named 'Clientes X' (not used) | `conta : descrição` | Grupos dentro de `21111` cujo nome não é `Clientes X`; não são criadas contas neles | Corrigir o nome do grupo no Sage se for um grupo de letra |
 
 ### Relatório do teste (`Entities_Report_DryRun.txt`)
 
@@ -207,8 +232,14 @@ A primeira linha é `DRY RUN - nothing was written to the database` (o resumo na
 | Entities To Update (add client account) | `NIF : conta prevista : nome` | Entidades existentes (p. ex. fornecedores) a que uma execução real acrescentaria conta de cliente |
 | Entities To Create External Market & Odd Letters | `NIF : nome` | Igual ao relatório da execução real |
 | Entities To Create Client Accounts Manually | `NIF : nome` | Igual ao relatório da execução real |
+| SAF-T Customers Skipped (missing CustomerTaxID or CompanyName) | `CustomerID : NIF : nome` | Igual ao relatório da execução real |
+| Account Groups Under 21111 Not Named 'Clientes X' (not used) | `conta : descrição` | Igual ao relatório da execução real |
 
-O relatório do teste tem um nome próprio, por isso nunca substitui o relatório de uma execução real.
+O relatório do teste tem um nome próprio (`_DryRun` acrescentado ao nome configurado), por isso nunca substitui o relatório de uma execução real.
+
+### Ficheiro de log
+
+Junto ao relatório, com o mesmo nome e extensão `.log` (p. ex. `Entities_Report.log`). Regista a execução (teste ou real, ficheiro SAF-T, nome do relatório) e todos os erros com o stack trace, incluindo cada inserção ou atualização que falhou.
 
 ### O que é gravado na base de dados (execução real)
 
@@ -225,7 +256,8 @@ Cada risco tem um **tratamento**:
 
 - **Correção prevista**: uma alteração ao código que está no backlog;
 - **Procedimento**: resolvido pela forma como a ferramenta é usada (ver o procedimento);
-- **Aceite**: conhecido e aceite, normalmente porque é assim por desenho.
+- **Aceite**: conhecido e aceite, normalmente porque é assim por desenho;
+- **Corrigido**: resolvido no código; a linha fica para que o ID e o seu histórico continuem rastreáveis.
 
 As falhas na numeração são riscos removidos após revisão (listados no fim).
 
@@ -233,8 +265,8 @@ As falhas na numeração são riscos removidos após revisão (listados no fim).
 
 | ID | Risco | Impacto | Tratamento |
 |---|---|---|---|
-| B1 | **Base de dados errada** (cliente ou ano errado: há uma BD por cliente por ano). | Entidades e contas criadas na contabilidade de outro cliente ou de outro ano. **Alto.** | **Procedimento** hoje: confirmar `database/name` antes de cada execução. **Correção prevista:** parâmetros separados para código do cliente e ano, verificação da validade da base de dados, aviso quando o ano não é o atual, e confirmação do cliente e do ano antes de começar. |
-| B2 | **Escrita direta na base de dados de produção, sem anular.** | Registos errados têm de ser apagados à mão; a cópia de segurança do Sage é a única forma de voltar atrás. | **Procedimento:** fazer cópia de segurança da empresa no Sage antes de cada execução. **Correção prevista:** a ferramenta pergunta se a cópia foi feita, e cancela se não tiver sido. |
+| B1 | **Base de dados errada** (cliente ou ano errado: há uma BD por cliente por ano). | Entidades e contas criadas na contabilidade de outro cliente ou de outro ano. **Alto.** | **Corrigido** + **Procedimento:** o nome da base de dados é construído a partir de `<clientCode>` e `<year>`. Antes de começar, a ferramenta verifica que é uma base de dados de empresa do Sage (as colunas de `Terce`/`Conta` e a conta `21111`), mostra o cliente, o ano e a base de dados, avisa quando o ano não é o atual, e pede confirmação. Confirme o cliente e o ano antes de responder. |
+| B2 | **Escrita direta na base de dados de produção, sem anular.** | Registos errados têm de ser apagados à mão; a cópia de segurança do Sage é a única forma de voltar atrás. | **Procedimento:** fazer cópia de segurança da empresa no Sage antes de cada execução. **Corrigido:** antes de uma execução real a ferramenta pergunta se a cópia foi feita, e cancela se não tiver sido. |
 | B3 | **Outra pessoa cria contas de cliente ao mesmo tempo** (no Sage ou noutra execução). | Números de conta duplicados ou inserções falhadas. | **Procedimento:** mais ninguém mexe no plano de contas dessa empresa durante a execução. |
 | B4 | **Grupo da letra cheio (`…999`) ou inexistente** (nomes começados por número ou por letra acentuada como `Á`). | O cliente não é criado e aparece na lista para criação manual. Se o SAF-T for importado mesmo assim, as faturas vão para a conta genérica. | **Aceite** (por desenho): criar os clientes manuais antes de importar o SAF-T. |
 | B5 | **Clientes estrangeiros e NIFs PT inválidos** nunca são criados automaticamente. | Igual a B4. | **Aceite** (por desenho): igual a B4. |
@@ -245,20 +277,20 @@ As falhas na numeração são riscos removidos após revisão (listados no fim).
 
 | ID | Problema | Impacto | Tratamento |
 |---|---|---|---|
-| T1 | O nome do relatório definido na configuração é ignorado, e o relatório **substitui** sempre o `Entities_Report.txt`. | O relatório anterior perde-se. | **Correção prevista:** usar o nome configurado; se o ficheiro já existir, acrescentar ` (1)`, ` (2)`… como faz o Windows. As secções vazias passam também a mostrar uma linha "sem dados". Até lá, mudar o nome do relatório depois de cada execução. |
-| T2 | **Falha** (`NullPointerException`) quando um cliente do SAF-T que existe em `Terce` tem `CConC = NULL`. **Alto.** | A execução para durante a classificação, antes de gravar o que quer que seja, por isso nada é criado até essa entidade ser corrigida. | **Correção prevista:** tratar `NULL` como "sem conta de cliente". Alternativa: definir a conta de cliente no Sage. |
-| T3 | Os clientes do SAF-T são lidos por **posição fixa dos elementos** (5.º = NIF, 7.º = nome). | NIFs/nomes errados se o SAF-T não estiver indentado ou tiver outra ordem de elementos. | **Correção prevista:** ler `CustomerTaxID` e `CompanyName` pelo nome da tag. |
-| T5 | A letra de cada grupo dentro de `21111` é obtida do **10.º carácter da sua descrição**. | Um grupo com outra descrição fica com a letra errada ou faz falhar a execução. | **Correção prevista:** verificar que cada grupo se chama `Clientes X` (X = uma letra), obter a letra daí, e indicar no relatório os grupos que não cumprem em vez de falhar. |
-| T6 | **Sem verificação de `…999`** quando uma entidade existente (p. ex. fornecedor) recebe conta de cliente. **Alto.** | A conta pode ficar no grupo da letra seguinte (`211111999 + 1 = 211112000`). | **Correção prevista:** aplicar a mesma verificação das entidades novas e enviá-las para a lista manual. Até lá, verificar a secção "Entities updated". |
-| T9 | `SqlController.logger` nunca é inicializado. | Falha se fechar uma ligação der erro (raro). | **Correção prevista**, juntamente com o ficheiro de log (O6). |
-| T11 | **Não há testes automáticos.** | Alterações à validação do NIF ou à numeração de contas podem estragar algo sem ninguém notar. | **Correção prevista:** testes unitários para validação do NIF, agrupamento por letra e numeração, feitos com as alterações do backlog. |
+| T1 | O nome do relatório definido na configuração é ignorado, e o relatório **substitui** sempre o `Entities_Report.txt`. | O relatório anterior perde-se. | **Corrigido:** é usado o nome configurado (por omissão `Entities_Report.txt`); um teste acrescenta `_DryRun`, por isso nunca substitui o relatório de uma execução real; se o ficheiro já existir, acrescenta ` (1)`, ` (2)`… como faz o Windows. As secções vazias mostram `(no data)`. |
+| T2 | **Falha** (`NullPointerException`) quando um cliente do SAF-T que existe em `Terce` tem `CConC = NULL`. **Alto.** | A execução para durante a classificação, antes de gravar o que quer que seja, por isso nada é criado até essa entidade ser corrigida. | **Corrigido:** um `CConC` `NULL` ou vazio conta como "sem conta de cliente", e a entidade recebe uma. |
+| T3 | Os clientes do SAF-T são lidos por **posição fixa dos elementos** (5.º = NIF, 7.º = nome). | NIFs/nomes errados se o SAF-T não estiver indentado ou tiver outra ordem de elementos. | **Corrigido:** `CustomerTaxID` e `CompanyName` são lidos pelo nome da tag. Um cliente sem um deles é ignorado e aparece na secção do relatório `SAF-T Customers Skipped (missing CustomerTaxID or CompanyName)`. |
+| T5 | A letra de cada grupo dentro de `21111` é obtida do **10.º carácter da sua descrição**. | Um grupo com outra descrição fica com a letra errada ou faz falhar a execução. | **Corrigido:** cada grupo tem de se chamar `Clientes X` (X = uma letra) e a letra é obtida desse nome. Os grupos que não cumprem não são usados e aparecem na secção do relatório `Account Groups Under 21111 Not Named 'Clientes X' (not used)`. |
+| T6 | **Sem verificação de `…999`** quando uma entidade existente (p. ex. fornecedor) recebe conta de cliente. **Alto.** | A conta pode ficar no grupo da letra seguinte (`211111999 + 1 = 211112000`). | **Corrigido:** a mesma verificação de `…999` das entidades novas; estas entidades vão para a lista manual. |
+| T9 | `SqlController.logger` nunca é inicializado. | Falha se fechar uma ligação der erro (raro). | **Corrigido:** o logger é inicializado; os erros vão para o ficheiro de log (O6). |
+| T11 | **Não há testes automáticos.** | Alterações à validação do NIF ou à numeração de contas podem estragar algo sem ninguém notar. | **Corrigido:** testes unitários (JUnit 5) para a validação do NIF, o agrupamento por letra, a numeração, os nomes do relatório, a verificação da estrutura e o tratamento da password; correm com `mvn package`. As leituras e gravações na base de dados não estão cobertas por testes. |
 
 ### Segurança
 
 | ID | Risco | Impacto | Tratamento |
 |---|---|---|---|
-| S1 | A **password da BD está em texto simples** no `config.xml`. | Quem tiver acesso ao perfil do utilizador consegue lê-la. | **Correção prevista:** autenticação integrada do Windows, ou password cifrada com o DPAPI do Windows. |
-| S2 | Com `verboseOutput=true` a **password aparece na consola**. | A password pode acabar em capturas de ecrã. | **Correção prevista:** ocultá-la como `****`. Até lá, manter `verboseOutput` a `false`. |
+| S1 | A **password da BD está em texto simples** no `config.xml`. | Quem tiver acesso ao perfil do utilizador consegue lê-la. | **Corrigido:** a password é guardada cifrada com o DPAPI do Windows (`dpapi:…`). Com `<password>` vazio, a ferramenta pede-a, guarda-a cifrada e termina. Só o utilizador do Windows e o PC que a guardaram a conseguem decifrar; noutro utilizador ou PC, esvazie-a e defina-a outra vez. |
+| S2 | Com `verboseOutput=true` a **password aparece na consola**. | A password pode acabar em capturas de ecrã. | **Corrigido:** a password aparece como `********`. |
 | S3 | A ligação usa `Encrypt=False;TrustServerCertificate=True`. | O tráfego para o SQL Server não é cifrado. | **Aceite:** o SQL Server está na rede do escritório; usar a ferramenta só na rede do escritório/VPN. |
 | S4 | O utilizador SQL precisa de `INSERT`/`UPDATE` em `Terce` e `Conta`. | Um utilizador com mais permissões do que isso torna os erros mais graves. | **Procedimento:** usar um utilizador dedicado só com as permissões necessárias. |
 
@@ -266,11 +298,11 @@ As falhas na numeração são riscos removidos após revisão (listados no fim).
 
 | ID | Risco | Impacto | Tratamento |
 |---|---|---|---|
-| O2 | Precisa de **Java 23**, que não é uma versão de suporte prolongado. | Não arranca em PCs com Java mais antigo. | **Correção prevista:** compilar para Java 21 (LTS), ou incluir um runtime com `jpackage`. |
-| O3 | Depende da **estrutura da base de dados do Sage for Accountants** (`Terce`, `Conta` e as suas colunas). | Uma atualização do Sage pode estragar as inserções. | **Correção prevista:** no arranque, comparar as colunas essenciais de `Terce` e `Conta` (nome, tipo, tamanho) com o `INFORMATION_SCHEMA` da base de dados, e parar com uma mensagem clara se forem diferentes. Até lá, depois de uma atualização do Sage, testar primeiro numa cópia de uma base de dados. |
+| O2 | Precisa de **Java 23**, que não é uma versão de suporte prolongado. | Não arranca em PCs com Java mais antigo. | **Corrigido:** compilado para Java 21 (LTS); corre em Java 21 ou superior. |
+| O3 | Depende da **estrutura da base de dados do Sage for Accountants** (`Terce`, `Conta` e as suas colunas). | Uma atualização do Sage pode estragar as inserções. | **Corrigido:** no arranque a ferramenta compara as colunas de `Terce` e `Conta` que usa (nome, tipo, tamanho, nulos) com o `INFORMATION_SCHEMA` da base de dados, usando o `sage-schema.sql` (uma exportação *Script Table as CREATE* das duas tabelas feita no SSMS, incluída no jar), e para com a lista das diferenças. Quando uma atualização do Sage mudar essas colunas, exporte de novo as tabelas, retire a linha `USE [...]` (indica uma base de dados de cliente; a compilação recusa um ficheiro que a tenha), substitua o ficheiro e lance uma nova versão. |
 | O4 | **Atualizações do formato SAF-T (PT)** pela Autoridade Tributária. | Uma nova versão do SAF-T pode não ser lida corretamente. | **Procedimento:** quando for anunciada uma nova versão do SAF-T, testar com um ficheiro de exemplo antes de usar a ferramenta. (A forma como o ficheiro é lido está coberta pelo T3.) |
 | O5 | **Ordem dos passos**: o SAF-T só deve ser importado **depois** de correr a ferramenta e de criar os clientes manuais. | Se o SAF-T for importado antes, o problema original volta a acontecer. | **Procedimento:** seguir a lista de verificação. |
-| O6 | **Não há ficheiro de log**; os erros só aparecem na janela da consola. | Difícil diagnosticar depois de fechar a janela. | **Correção prevista:** gravar um ficheiro de log junto ao relatório, com os stack traces. Até lá, copiar o texto da consola antes de a fechar. |
+| O6 | **Não há ficheiro de log**; os erros só aparecem na janela da consola. | Difícil diagnosticar depois de fechar a janela. | **Corrigido:** é gravado junto ao relatório um ficheiro de log com o mesmo nome e extensão `.log`, com os stack traces. |
 
 ### Removidos após revisão
 
@@ -291,14 +323,20 @@ src/main/java/EntitiesCreator/
 │   └── OpResult.java                 # Resultado de uma operação (SUCCESS, SQL_ERROR, ...)
 ├── DataBaseAccess/
 │   ├── SqlController.java            # Ligação JDBC ao SQL Server
+│   ├── DatabaseCheck.java            # Verificação no arranque: colunas de Terce/Conta vs sage-schema.sql, conta 21111
 │   ├── EntitiesInteraction.java      # Terce: leitura, inserção, atualização (+ inserção em Conta)
 │   └── AccountsInteraction.java      # Conta: leitura das contas 21*
 ├── FileAccess/
-│   └── Config.java                   # Leitura/criação do config.xml (singleton)
+│   ├── Config.java                   # Leitura/criação do config.xml (singleton)
+│   ├── LogFile.java                  # Ficheiro de log junto ao relatório
+│   └── PasswordProtection.java       # Cifra DPAPI da password da base de dados
 └── Processing/
     ├── EntitiesProcessing.java       # Leitura do SAF-T, classificação, validação do NIF, gravação na base de dados
     ├── AccountsProcessing.java       # Plano de contas, grupos por letra, atribuição de números
-    └── Reporting.java                # Relatórios (execução real e teste) e resumo na consola
+    └── Reporting.java                # Relatórios (execução real e teste), nome do relatório, resumo na consola
+src/main/resources/
+└── sage-schema.sql                   # Exportação CREATE TABLE de Terce/Conta feita no SSMS, sem linha USE (incluída no jar)
+src/test/java/EntitiesCreator/        # Testes unitários (JUnit 5)
 ```
 
-**Dependências:** `mssql-jdbc` (SQL Server), `xercesImpl` (XML).
+**Dependências:** `mssql-jdbc` (SQL Server), `xercesImpl` (XML), `jna-platform` (DPAPI do Windows). Testes: `junit-jupiter`.
