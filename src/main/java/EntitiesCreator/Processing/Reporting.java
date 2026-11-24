@@ -1,5 +1,6 @@
 package EntitiesCreator.Processing;
 
+import EntitiesCreator.Classes.Account;
 import EntitiesCreator.Classes.EntityClass;
 import EntitiesCreator.Classes.OpResult;
 import EntitiesCreator.FileAccess.Config;
@@ -69,6 +70,8 @@ public class Reporting {
             for (EntityClass entityClass : EntitiesProcessing.getEntitiesToAddClientAccountsManually().values()) {
                 myWriter.write(entityClass.getNif() + " : " + entityClass.getName() + "\n");
             }
+
+            writeWarningSections(myWriter);
             System.out.println("Successfully wrote dry-run report file.");
         } catch (IOException e) {
             System.out.println("An error occurred.");
@@ -138,6 +141,8 @@ public class Reporting {
                 EntityClass entityClass = iteratorManualUpdate.next().getValue();
                 myWriter.write(entityClass.getNif() + " : " + entityClass.getName()+"\n");
             }
+
+            writeWarningSections(myWriter);
             myWriter.close();  // must close manually
             System.out.println("Successfully wrote SQL report file.");
         } catch (IOException e) {
@@ -147,6 +152,24 @@ public class Reporting {
     }
 
 
+
+    /**
+     * Sections shared by both reports: SAF-T customers that were skipped (T3) and
+     * groups under 21111 that are not named "Clientes X" (T5).
+     */
+    private static void writeWarningSections(FileWriter myWriter) throws IOException {
+        myWriter.write("\n------------------------------------\n\n");
+        myWriter.write("SAF-T Customers Skipped (missing CustomerTaxID or CompanyName)\n\n");
+        for (String line : EntitiesProcessing.getCustomersSkipped()) {
+            myWriter.write(line + "\n");
+        }
+
+        myWriter.write("\n------------------------------------\n\n");
+        myWriter.write("Account Groups Under 21111 Not Named 'Clientes X' (not used)\n\n");
+        for (Account group : AccountsProcessing.getInvalidClientGroups().values()) {
+            myWriter.write(group.getNumber() + " : " + group.getName() + "\n");
+        }
+    }
 
     private static void printExistingEntities() {
         System.out.println("Existing Entities");

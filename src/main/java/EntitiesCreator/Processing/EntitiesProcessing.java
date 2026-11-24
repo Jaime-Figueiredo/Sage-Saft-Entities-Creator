@@ -6,6 +6,7 @@ import EntitiesCreator.Classes.OpResult;
 import EntitiesCreator.DataBaseAccess.EntitiesInteraction;
 import EntitiesCreator.FileAccess.Config;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
@@ -40,6 +41,9 @@ public class EntitiesProcessing {
     private static final LinkedHashMap<String,EntityClass> EntitiesToCreateAccounts = new LinkedHashMap<>();
     private static final LinkedHashMap<String,EntityClass> EntitiesToUpdateAccounts = new LinkedHashMap<>();
 
+    /** SAF-T customers left out because CustomerTaxID or CompanyName is missing ("CustomerID : NIF : name"). */
+    private static final List<String> CustomersSkipped = new ArrayList<>();
+
     private static final List<OpResult<EntityClass>> sqlInsertResult = new ArrayList<>();
     private static final List<OpResult<EntityClass>> sqlUpdateResult = new ArrayList<>();
 
@@ -71,6 +75,10 @@ public class EntitiesProcessing {
 
     public static LinkedHashMap<String,EntityClass> getEntitiesToAddClientAccountsManually(){ return EntitiesToAddClientAccountsManually; }
 
+    public static List<String> getCustomersSkipped() {
+        return CustomersSkipped;
+    }
+
     public static List<OpResult<EntityClass>> getSqlInsertResult() {
         return sqlInsertResult;
     }
@@ -93,11 +101,21 @@ public class EntitiesProcessing {
         NodeList nodeList = doc.getElementsByTagName("Customer");
         for (int i = 0; i < nodeList.getLength(); i++) {
             Node node = nodeList.item(i);
-            NodeList childNodes = node.getChildNodes();
-            String customerTaxId;
-            String customerName;
-            customerTaxId = childNodes.item(5).getChildNodes().item(0).getNodeValue();
-            customerName = childNodes.item(7).getChildNodes().item(0).getNodeValue();
+            if (node.getNodeType() != Node.ELEMENT_NODE) {
+                continue;
+            }
+            Element customer = (Element) node;
+            // T3: read the fields by tag name, not by position, so formatting and optional fields don't matter
+            String customerId = childText(customer, "CustomerID");
+            String customerTaxId = childText(customer, "CustomerTaxID");
+            String customerName = childText(customer, "CompanyName");
+
+            if (customerTaxId == null || customerName == null) {
+                CustomersSkipped.add((customerId == null ? "?" : customerId) + " : "
+                        + (customerTaxId == null ? "(no CustomerTaxID)" : customerTaxId) + " : "
+                        + (customerName == null ? "(no CompanyName)" : customerName));
+                continue;
+            }
 
             if(config.isCorrectEntitiesCapitalization()){
                 customerName = capitalizeWords(customerName);
@@ -105,18 +123,23 @@ public class EntitiesProcessing {
                     customerName = "Consumidor Final - "+customerTaxId;
             }
             EntitiesSaft.put(customerTaxId, new EntityClass(customerTaxId, customerName));
-/*
-            for (int j = 0; j < childNodes.getLength(); j++) {
-                if (childNodes.item(j).getNodeName().equals("CustomerTaxID")) {
-                    customerTaxId = childNodes.item(j).getChildNodes().item(0).getNodeValue();
-                } else if (childNodes.item(j).getNodeName().equals("CompanyName")) {
-                    customerName = childNodes.item(j).getChildNodes().item(0).getNodeValue();
-                } else if (customerTaxId != null && customerName != null) {
-                    AccountsSaft.put(customerTaxId, customerName);
-                    break;
-                }
-            }*/
         }
+    }
+
+    /**
+     * The trimmed text of the first direct child element with this tag name, or null when it is missing or empty.
+     */
+    static String childText(Element parent, String tagName) {
+        for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child.getNodeType() == Node.ELEMENT_NODE && tagName.equals(child.getLocalName() != null ? child.getLocalName() : child.getNodeName())) {
+                String text = child.getTextContent();
+                if (text == null || text.isBlank()) {
+                    return null;
+                }
+                return text.strip();
+            }
+        }
+        return null;
     }
 
     public static void readExistingEntities() throws SQLException {
