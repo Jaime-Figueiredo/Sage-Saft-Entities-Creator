@@ -11,6 +11,16 @@ import java.util.LinkedHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Reads and writes entities (table {@code Terce}) and writes their client accounts (table {@code Conta}).
+ *
+ * <p>Every write is one transaction per entity: the {@code Terce} insert or update and the {@code Conta} insert
+ * are committed together, or both are rolled back. A failure is logged and returned as
+ * {@link OpResult.Type#SQL_ERROR}, so the run goes on with the next entity.
+ *
+ * <p>A new client account is a level-6 movement account ({@code Grau=6}, {@code EdeMov='true'}) whose parent
+ * ({@code CContaMae}) is the account number minus its last 3 digits, i.e. the letter group.
+ */
 public class EntitiesInteraction {
 
     private static final Logger logger = Logger.getLogger(EntitiesInteraction.class.getName());
@@ -25,6 +35,12 @@ public class EntitiesInteraction {
     private static final String queryAddAccount = "INSERT INTO Conta (Cntb,CConta,Grau,NDigLastGrau,CContaMae,SAFTCTax,Descr,EdeMov,EStandard,DBTS) VALUES " +
             "('G',?,6,3,?,10,?,'true','N',CONVERT(DATETIME2(0),getdate()))";
 
+    /**
+     * Reads every entity in {@code Terce} (clients, suppliers and others), with its client account.
+     *
+     * @return the entities keyed by NIF ({@code CIFis}); the client account is {@code CConC}, possibly null or blank
+     * @throws SQLException when the connection or the query fails
+     */
     public static LinkedHashMap<String, EntityClass> getAllEntities() throws SQLException {
         LinkedHashMap<String, EntityClass> allEntities = new LinkedHashMap<>();
 
@@ -52,6 +68,15 @@ public class EntitiesInteraction {
 
         return allEntities;
     }
+
+    /**
+     * Creates a new entity in {@code Terce} (country {@code PT}, type and VAT flag from the NIF) and its client
+     * account in {@code Conta}, in one transaction. The name is cut to 50 characters first.
+     *
+     * @param entityClass the entity, with its assigned client account
+     * @return {@code SUCCESS} or {@code SQL_ERROR} (rolled back), with the entity as value
+     * @throws SQLException when the connection can't be opened, or the rollback or close fails
+     */
     public static OpResult<EntityClass> addEntity(EntityClass entityClass) throws SQLException {
 
         entityClass.trimName(); //Trim entity name to 50 char
@@ -102,6 +127,14 @@ public class EntitiesInteraction {
 
     }
 
+    /**
+     * Gives an existing entity (e.g. a supplier) a client account: sets {@code Terce.CConC} and creates the
+     * account in {@code Conta}, in one transaction. The name, cut to 50 characters, becomes the account description.
+     *
+     * @param entityClass the existing entity, with its assigned client account
+     * @return {@code SUCCESS} or {@code SQL_ERROR} (rolled back), with the entity as value
+     * @throws SQLException when the connection can't be opened, or the rollback or close fails
+     */
     public static OpResult<EntityClass> updateClientAccountEntity(EntityClass entityClass) throws SQLException {
 
         entityClass.trimName(); //Trim entity name to 50 char (it becomes the Conta description)

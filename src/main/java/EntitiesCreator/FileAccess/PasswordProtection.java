@@ -16,11 +16,17 @@ import java.util.regex.Pattern;
  */
 public class PasswordProtection {
 
+    /** Marks an encrypted value in config.xml; a value without it is refused as plain text. */
     public static final String PREFIX = "dpapi:";
 
     private static final Pattern PASSWORD_ELEMENT = Pattern.compile("<password\\s*/>|<password>[^<]*</password>");
 
-    /** Encrypts the password for the current Windows user and returns the value to store in config.xml. */
+    /**
+     * Encrypts the password for the current Windows user.
+     *
+     * @param password the plain password; the caller clears the array afterwards
+     * @return the value to store in config.xml: {@value #PREFIX} + Base64
+     */
     public static String encrypt(char[] password) {
         byte[] plain = new String(password).getBytes(StandardCharsets.UTF_8);
         return PREFIX + Base64.getEncoder().encodeToString(Crypt32Util.cryptProtectData(plain));
@@ -28,6 +34,9 @@ public class PasswordProtection {
 
     /**
      * Decrypts a value written by {@link #encrypt}.
+     *
+     * @param stored the value from config.xml
+     * @return the plain password
      * @throws IllegalArgumentException with a message for the operator when the value can't be decrypted
      */
     public static String decrypt(String stored) {
@@ -44,12 +53,20 @@ public class PasswordProtection {
         }
     }
 
+    /**
+     * @param stored the value from config.xml
+     * @return whether it starts with {@value #PREFIX}
+     */
     public static boolean isEncrypted(String stored) {
         return stored != null && stored.startsWith(PREFIX);
     }
 
     /**
      * Writes the encrypted value into the &lt;password&gt; element of config.xml, leaving the rest of the file as it is.
+     *
+     * @param configFile     the config.xml file
+     * @param encryptedValue the value returned by {@link #encrypt}
+     * @throws IOException when the file can't be read or written, or has no &lt;password&gt; element
      */
     public static void saveToConfig(Path configFile, String encryptedValue) throws IOException {
         String xml = Files.readString(configFile, StandardCharsets.UTF_8);

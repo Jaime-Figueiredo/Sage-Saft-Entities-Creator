@@ -28,16 +28,34 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Entry point of EntitiesCreator.
+ *
+ * <p>The run goes through these steps, stopping at the first one that fails:
+ * <ol>
+ *   <li>read {@code %APPDATA%\Sage-Saft-Entities-Creator\config.xml} (or create a sample one and exit);</li>
+ *   <li>if the config has no password, run the password setup and exit;</li>
+ *   <li>pick the SAF-T file (file chooser, or the path in the config) and the report folder;</li>
+ *   <li>test the connection and run {@link DatabaseCheck};</li>
+ *   <li>ask the operator to confirm the client and year, whether this is a dry run and, for a real run,
+ *       whether the Sage backup was made;</li>
+ *   <li>run the pipeline: read the SAF-T, read {@code Terce}, classify, read {@code Conta}, assign account
+ *       numbers, write (real run only) and report.</li>
+ * </ol>
+ *
+ * <p>All state lives in static fields of the processing classes, so the tool processes one SAF-T file per run.
+ */
 public class Main {
 
     private static final Logger logger = Logger.getLogger(Main.class.getName());
 
     private static Config config = Config.getInstance();
 
-
-
-
-
+    /**
+     * Runs the tool. Exits with 0 on success or when the operator cancels, and with a non-zero code on an error.
+     *
+     * @param args ignored; everything is read from {@code config.xml} and the console
+     */
     public static void main(String[] args) {
 
         String configFilePath = Path.of(System.getenv("APPDATA"), Config.CONFIG_FOLDER).toString();

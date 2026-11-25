@@ -19,6 +19,13 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+/**
+ * The settings in {@code %APPDATA%\Sage-Saft-Entities-Creator\config.xml} (singleton).
+ *
+ * <p>The file has three sections: {@code <program>}, {@code <files>} and {@code <database>}. The README
+ * (section 5) describes each setting. The database name is not a setting: it is built from the client code and
+ * the year ({@link #getDbName()}).
+ */
 public class Config {
 
     /** The sample config.xml written on the first run, packaged in the jar (src/main/resources). */
@@ -69,6 +76,7 @@ public class Config {
     }
 
 
+    /** @return the single Config instance, filled in by {@link #readConfig(String)} */
     public static Config getInstance() {
         if (instance == null) {
             instance = new Config();
@@ -77,58 +85,72 @@ public class Config {
     }
 
 
+    /** @return {@code program/correctEntitiesCapitalization}: convert SAF-T names to Title Case */
     public boolean isCorrectEntitiesCapitalization() {
         return correctEntitiesCapitalization;
     }
 
+    /** @param correctEntitiesCapitalization convert SAF-T names to Title Case */
     public void setCorrectEntitiesCapitalization(boolean correctEntitiesCapitalization) {
         this.correctEntitiesCapitalization = correctEntitiesCapitalization;
     }
 
+    /** @return {@code program/verboseOutput}: print the config and every entity read to the console */
     public boolean isVerboseOutput() {
         return verboseOutput;
     }
 
+    /** @param verboseOutput print the config and every entity read to the console */
     public void setVerboseOutput(boolean verboseOutput) {
         this.verboseOutput = verboseOutput;
     }
 
+    /** @return {@code program/loadFilesFromCfg}: take the SAF-T path from the config instead of a file chooser */
     public boolean isLoadFilesFromCfg() { return loadFilesFromCfg; }
 
+    /** @param loadFilesFromCfg take the SAF-T path from the config instead of a file chooser */
     public void setLoadFilesFromCfg(boolean loadFilesFromCfg) { this.loadFilesFromCfg = loadFilesFromCfg; }
 
 
 
+    /** @return {@code files/inputSaftFilePath}: the SAF-T file, used when {@link #isLoadFilesFromCfg()} is true */
     public String getInputSaftFilePath() {
         return inputSaftFilePath;
     }
 
+    /** @param inputSaftFilePath the SAF-T file path */
     public void setInputSaftFilePath(String inputSaftFilePath) {
         this.inputSaftFilePath = inputSaftFilePath;
     }
 
+    /** @return {@code files/outputReportFilePath}: the report folder; empty means the SAF-T file's folder */
     public String getOutputReportFilePath() {
         return outputReportFilePath;
     }
 
+    /** @param outputReportFilePath the report folder */
     public void setOutputReportFilePath(String outputReportFilePath) {
         this.outputReportFilePath = outputReportFilePath;
     }
 
+    /** @return {@code files/outputReportFileName}: the report file name; empty means the default (T1) */
     public String getOutputReportFileName() {
         return outputReportFileName;
     }
 
+    /** @param outputReportFileName the report file name */
     public void setOutputReportFileName(String outputReportFileName) {
         this.outputReportFileName = outputReportFileName;
     }
 
 
 
+    /** @return {@code database/url}: the SQL Server host, with the instance or port if needed */
     public String getDbUrl() {
         return dbUrl;
     }
 
+    /** @param dbUrl the SQL Server host */
     public void setDbUrl(String dbUrl) {
         this.dbUrl = dbUrl;
     }
@@ -136,27 +158,42 @@ public class Config {
     /** Suffix of the Sage for Accountants accounting database name (e.g. LEL2026ACtb). */
     public static final String DB_NAME_SUFFIX = "ACtb";
 
+    /** @return {@code database/clientCode}: the Sage client code, upper case (e.g. {@code LEL}) */
     public String getClientCode() {
         return clientCode;
     }
 
+    /** @param clientCode the Sage client code */
     public void setClientCode(String clientCode) {
         this.clientCode = clientCode;
     }
 
+    /** @return {@code database/year}: the 4-digit year of the company database */
     public String getYear() {
         return year;
     }
 
+    /** @param year the 4-digit year */
     public void setYear(String year) {
         this.year = year;
     }
 
-    /** The company database name, built from the client code and the year: client code + year + "ACtb". */
+    /**
+     * The company database name, built from the client code and the year: client code + year + "ACtb".
+     *
+     * @return e.g. {@code LEL2026ACtb}
+     */
     public String getDbName() {
         return buildDbName(clientCode, year);
     }
 
+    /**
+     * Builds a company database name.
+     *
+     * @param clientCode the Sage client code, e.g. {@code LEL}
+     * @param year       the year, e.g. {@code 2026}
+     * @return client code + year + {@value #DB_NAME_SUFFIX}, e.g. {@code LEL2026ACtb}
+     */
     public static String buildDbName(String clientCode, String year) {
         return clientCode + year + DB_NAME_SUFFIX;
     }
@@ -174,27 +211,36 @@ public class Config {
         }
     }
 
+    /** @return {@code database/username}: the SQL Server login */
     public String getDbUsername() {
         return dbUsername;
     }
 
+    /** @param dbUsername the SQL Server login */
     public void setDbUsername(String dbUsername) {
         this.dbUsername = dbUsername;
     }
 
+    /** @return the decrypted SQL Server password; never printed (S2) */
     public String getDbPassword() {
         return dbPassword;
     }
 
+    /** @param dbPassword the decrypted SQL Server password */
     public void setDbPassword(String dbPassword) {
         this.dbPassword = dbPassword;
     }
 
-    /** True when config.xml has no password yet: the tool runs the password setup instead of a normal run. */
+    /**
+     * True when config.xml has no password yet: the tool runs the password setup instead of a normal run.
+     *
+     * @return whether {@code database/password} is empty
+     */
     public boolean isPasswordMissing() {
         return passwordMissing;
     }
 
+    /** @param passwordMissing true when config.xml has no password yet */
     public void setPasswordMissing(boolean passwordMissing) {
         this.passwordMissing = passwordMissing;
     }
@@ -202,10 +248,15 @@ public class Config {
 
 
     /**
-     * Metodo que le o ficheiro config e o guarda na instancia da classe
+     * Reads {@code config.xml} from the given folder into the single instance. When the file doesn't exist,
+     * the folder is created and the sample {@code config-example.xml} is copied there.
      *
-     * @param configPath O caminho para o ficheiro config
-     * @return True/False Consoante o sucesso da leitura
+     * <p>The client code and year are validated, the old {@code <name>} setting is refused, and the stored
+     * password is decrypted with DPAPI (an empty one sets {@link #isPasswordMissing()}).
+     *
+     * @param configPath the folder that holds {@code config.xml}, normally {@code %APPDATA%} plus {@value #CONFIG_FOLDER}
+     * @return {@code SUCCESS} with the config; {@code CONFIG_CREATED} when the sample was written;
+     *         {@code EX_ERROR} with the exception (its message is meant for the operator)
      */
     public static OpResult<Config> readConfig(String configPath) {
         OpResult<Config> configResult ;

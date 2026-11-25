@@ -13,14 +13,23 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Writes the report file and the console summary.
+ *
+ * <p>The section titles are quoted in the runbook: keep them stable. A real-run report lists what was created,
+ * updated or failed; a dry-run report lists what a real run would do. Both end with the manual lists and the
+ * warning sections.
+ */
 public class Reporting {
     private static final Logger logger = Logger.getLogger(Reporting.class.getName());
 
+    /** First line of a dry-run report and console summary. */
     public static final String DRY_RUN_BANNER = "DRY RUN - nothing was written to the database";
 
     /** Written under a section title when the section has no lines. */
     public static final String NO_DATA = "(no data)";
 
+    /** Report file name used when {@code outputReportFileName} is empty. */
     public static final String DEFAULT_REPORT_FILENAME = "Entities_Report.txt";
     private static final String DRY_RUN_SUFFIX = "_DryRun";
 
@@ -30,6 +39,11 @@ public class Reporting {
      * The report file to write (T1). The name comes from the config, or the default when it is empty.
      * A dry run adds "_DryRun" before the extension so it never overwrites a real-run report.
      * When the file already exists, " (1)", " (2)"... is added before the extension, like Windows does.
+     *
+     * @param directory      the report folder
+     * @param configuredName {@code outputReportFileName}, possibly null or blank
+     * @param dryRun         whether this is a dry run
+     * @return a report file that doesn't exist yet
      */
     public static File reportFile(File directory, String configuredName, boolean dryRun) {
         String name = (configuredName == null || configuredName.isBlank()) ? DEFAULT_REPORT_FILENAME : configuredName.strip();
@@ -45,12 +59,22 @@ public class Reporting {
         return file;
     }
 
-    /** The file name without its extension ("Report.txt" -> "Report"; "Report" -> "Report"). */
+    /**
+     * The file name without its extension ("Report.txt" -> "Report"; "Report" -> "Report").
+     *
+     * @param fileName a file name
+     * @return the name without the last extension
+     */
     public static String baseName(String fileName) {
         int dot = fileName.lastIndexOf('.');
         return dot > 0 ? fileName.substring(0, dot) : fileName;
     }
 
+    /**
+     * Prints the verbose console summary: existing entities, SAF-T entities, entities and accounts to create.
+     *
+     * @param dryRun whether to print the dry-run banner first
+     */
     public static void printFullOutput(boolean dryRun){
         if (dryRun) {
             System.out.println(DRY_RUN_BANNER);
@@ -60,6 +84,11 @@ public class Reporting {
         printEntitiesToCreate();
         printAccountsToCreate();
     }
+    /**
+     * Prints the short console summary: entities and accounts to create.
+     *
+     * @param dryRun whether to print the dry-run banner first
+     */
     public static void printShortOutput(boolean dryRun){
         if (dryRun) {
             System.out.println(DRY_RUN_BANNER);
@@ -68,6 +97,12 @@ public class Reporting {
         printAccountsToCreate();
     }
 
+    /**
+     * Writes the report file. A write error is printed and logged, not thrown: the database work is already done.
+     *
+     * @param outputFile the file from {@link #reportFile}
+     * @param dryRun     whether to write the dry-run report
+     */
     public static void writeReport(File outputFile, boolean dryRun){
         try (FileWriter myWriter = new FileWriter(outputFile)) {
             if (dryRun){

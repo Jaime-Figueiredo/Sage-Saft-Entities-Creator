@@ -20,6 +20,21 @@ import java.sql.SQLException;
 import java.util.*;
 
 
+/**
+ * Reads the SAF-T customers, classifies them against the existing entities, and writes the result.
+ *
+ * <p>The state is kept in static maps keyed by NIF, filled in this order:
+ * <ol>
+ *   <li>{@link #processSaft}: {@code EntitiesSaft} (and {@code CustomersSkipped});</li>
+ *   <li>{@link #readExistingEntities()}: {@code EntitiesExisting};</li>
+ *   <li>{@link #filterEntities()}: {@code EntitiesInternal} (new, valid NIF), {@code EntitiesExternal}
+ *       (new, invalid NIF), {@code EntitiesToAddClientAccounts} (existing, no client account, valid NIF),
+ *       {@code EntitiesToAddClientAccountsManually} (existing, no client account, invalid NIF);</li>
+ *   <li>{@link AccountsProcessing#matchAccountsToClients()}: {@code EntitiesToCreateAccounts} and
+ *       {@code EntitiesToUpdateAccounts} (with account numbers);</li>
+ *   <li>{@link #generateEntities(boolean)}: {@code sqlInsertResult} and {@code sqlUpdateResult}.</li>
+ * </ol>
+ */
 public class EntitiesProcessing {
 
     private static Config config = Config.getInstance();
@@ -48,44 +63,65 @@ public class EntitiesProcessing {
     private static final List<OpResult<EntityClass>> sqlUpdateResult = new ArrayList<>();
 
 
+    /** @return the SAF-T customers with a NIF and a name, keyed by NIF (the last one read wins, B6) */
     public static LinkedHashMap<String,EntityClass> getEntitiesSaft() {
         return EntitiesSaft;
     }
 
+    /** @return every entity in {@code Terce}, keyed by NIF */
     public static LinkedHashMap<String,EntityClass> getEntitiesExisting() {
         return EntitiesExisting;
     }
 
+    /** @return new customers with a valid PT NIF, waiting for an account number */
     public static LinkedHashMap<String,EntityClass> getEntitiesInternal(){
         return EntitiesInternal;
     }
 
+    /** @return new customers to create by hand: invalid PT NIF, no letter group, or full group */
     public static LinkedHashMap<String,EntityClass> getEntitiesExternal(){
         return EntitiesExternal;
     }
 
 
+    /** @return new customers with their assigned account number: a real run creates them */
     public static LinkedHashMap<String,EntityClass> getEntitiesToCreateAccounts(){
         return EntitiesToCreateAccounts;
     }
 
+    /** @return existing entities with their assigned account number: a real run gives them a client account */
     public static LinkedHashMap<String,EntityClass> getEntitiesToUpdateAccounts(){ return EntitiesToUpdateAccounts; }
 
+    /** @return existing entities with no client account and a valid PT NIF, waiting for an account number */
     public static LinkedHashMap<String,EntityClass> getEntitiesToAddClientAccounts(){ return EntitiesToAddClientAccounts; }
 
+    /** @return existing entities that need a client account created by hand */
     public static LinkedHashMap<String,EntityClass> getEntitiesToAddClientAccountsManually(){ return EntitiesToAddClientAccountsManually; }
 
+    /** @return SAF-T customers left out (no CustomerTaxID or CompanyName), as "CustomerID : NIF : name" */
     public static List<String> getCustomersSkipped() {
         return CustomersSkipped;
     }
 
+    /** @return the result of each entity insert (real run only) */
     public static List<OpResult<EntityClass>> getSqlInsertResult() {
         return sqlInsertResult;
     }
+    /** @return the result of each client account update (real run only) */
     public static List<OpResult<EntityClass>> getSqlUpdateResult() {
         return sqlUpdateResult;
     }
 
+    /**
+     * Reads the {@code Customer} elements of a SAF-T (PT) file. {@code CustomerTaxID} and {@code CompanyName} are
+     * read by tag name (T3); a customer missing either is skipped. Names are converted to Title Case when
+     * {@code correctEntitiesCapitalization} is on.
+     *
+     * @param file the SAF-T XML file
+     * @throws ParserConfigurationException when no XML parser is available
+     * @throws IOException                  when the file can't be read
+     * @throws SAXException                 when the file isn't valid XML
+     */
     public static void processSaft(File file) throws ParserConfigurationException, IOException, SAXException {
         loadDocument(file);
         readSaftEntities();
@@ -142,11 +178,20 @@ public class EntitiesProcessing {
         return null;
     }
 
+    /**
+     * Reads every entity in {@code Terce}.
+     *
+     * @throws SQLException when the database can't be read
+     */
     public static void readExistingEntities() throws SQLException {
         EntitiesExisting.putAll(EntitiesInteraction.getAllEntities());
     }
 
 
+    /**
+     * Classifies each SAF-T customer: new or existing (by NIF), with or without a client account, and with a
+     * valid or invalid PT NIF. Existing entities that already have a client account are left out.
+     */
     public static void filterEntities() {
         for (String key : EntitiesSaft.keySet()) {
 
@@ -186,6 +231,12 @@ public class EntitiesProcessing {
         return new String(chars);
     }
 
+    /**
+     * Checks a Portuguese NIF: 9 digits and a correct mod-11 check digit. Foreign VAT numbers fail.
+     *
+     * @param nif the tax number
+     * @return whether it is a valid PT NIF
+     */
     static boolean validateNIF(String nif) {
         if (nif.matches("[0-9]+") && nif.length()==9) {
             int controlDigit = Integer.parseInt(nif.substring(8,9));
@@ -208,6 +259,9 @@ public class EntitiesProcessing {
     /**
      * Writes the planned entities and client accounts to the database.
      * In a dry run nothing is written; the plan stays in the lists for the report.
+     *
+     * @param dryRun true to write nothing
+     * @throws SQLException when a connection can't be opened, or a rollback or close fails
      */
     public static void generateEntities(boolean dryRun) throws SQLException {
         if (dryRun) {
