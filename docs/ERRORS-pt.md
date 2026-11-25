@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator: Mensagens e erros
 
-> English: [ERRORS.md](ERRORS.md) · Procedimento: [RUNBOOK-pt.md](../RUNBOOK-pt.md) · Código: [ARCHITECTURE-pt.md](ARCHITECTURE-pt.md)
+> English: [ERRORS.md](ERRORS.md) · Procedimento: [RUNBOOK-pt.md](../RUNBOOK-pt.md) · Código: [ARCHITECTURE-pt.md](ARCHITECTURE-pt.md) · Glossário: [GLOSSARY-pt.md](GLOSSARY-pt.md)
 
 Todas as mensagens que a ferramenta pode mostrar, pela ordem em que surgem numa execução: o que significam e o que fazer. As mensagens estão em inglês, tal como aparecem no ecrã (exceto as duas primeiras da configuração). **Quem** indica quem resolve: *você* (quem executa a ferramenta) ou o *IT* (equipa de IT/desenvolvimento).
 

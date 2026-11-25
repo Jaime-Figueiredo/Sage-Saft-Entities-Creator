@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator
 
-> Português: [README-pt.md](README-pt.md) · Step-by-step procedure for users: [RUNBOOK.md](RUNBOOK.md) · All documentation: [section 10](#10-documentation)
+> Português: [README-pt.md](README-pt.md) · Step-by-step procedure for users: [RUNBOOK.md](RUNBOOK.md) · All documentation: [section 10](#10-documentation) · Glossary: [GLOSSARY.md](docs/GLOSSARY.md)
 
 Sage-Saft-Entities-Creator prepares a **Sage for Accountants** company database for a SAF-T import. It reads the customers in a SAF-T (PT) file, finds those that are not yet set up as clients in the accounting database, and creates them, each with its own client account in the right place in the chart of accounts. Once that's done, the SAF-T file can be imported and every invoice is posted to the correct client account.
 
@@ -113,6 +113,14 @@ powershell -ExecutionPolicy Bypass -File scripts\build-javadoc.ps1
 ```
 
 The script is needed because the Javadoc plugin breaks on the comma in this project's OneDrive path; in a folder without a comma, `mvn javadoc:javadoc` works directly. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#9-code-reference-javadoc).
+
+To build the release zip (`target\release\Sage-Saft-Entities-Creator-<version>.zip`: the jar as `Sage-Saft-Entities-Creator.jar`, `Run.bat`, and a `Documentation` folder with `EN` and `PT` subfolders holding the user documents as PDF and the explainer page):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
+```
+
+It runs `mvn package` and `scripts\docs_to_pdf.py`, which prints the documents to PDF with Microsoft Edge (or Chrome), flowcharts included (drawn with Mermaid, so it needs internet access). It needs [uv](https://docs.astral.sh/uv/) to run the Python script. See [RUNBOOK.md](RUNBOOK.md) for releasing a version.
 
 ## 5. Configuration
 
@@ -346,8 +354,10 @@ src/main/resources/
 ├── config-example.xml                # Sample config.xml written on the first run (packaged in the jar)
 └── sage-schema.sql                   # SSMS CREATE TABLE export of Terce/Conta, no USE line (packaged in the jar)
 src/test/java/EntitiesCreator/        # Unit tests (JUnit 5)
-docs/                                 # Architecture, quick start, sample report, messages and errors (EN + PT); explainer/ HTML pages
+docs/                                 # Architecture, quick start, sample report, messages and errors, glossary (EN + PT); explainer/ HTML pages
 scripts/build-javadoc.ps1             # Builds the Javadoc HTML (works around the comma in the OneDrive path)
+scripts/build-release.ps1             # Builds the release zip (jar, Run.bat, user documentation in EN and PT)
+scripts/docs_to_pdf.py                # Prints the documentation to PDF (used by build-release.ps1)
 CHANGELOG.md                          # Changes per release
 ```
 
@@ -367,8 +377,9 @@ Each package has a `package-info.java` with its Javadoc description.
 | [docs/SAMPLE-REPORT.md](docs/SAMPLE-REPORT.md) | operators | A dry-run and a real-run report explained line by line |
 | [docs/explainer/](docs/explainer/sage-saft-entities-creator-explainer-en.html) | operators, accountants | Visual explainer page (open in a browser): the run, a customer decision trace, numbering, safety checks, the report. One HTML file per language (`-en`, `-pt`) |
 | [docs/ERRORS.md](docs/ERRORS.md) | operators, IT | Every console message and report line: meaning, what to do, who |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md) | everyone | The terms used: Sage, SAF-T, the tool, and the database names such as `Terce` |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | developers | Packages, run flow, classification, numbering, database writes, tests, rules for changes |
 | Javadoc (`scripts\build-javadoc.ps1`) | developers | Every class and method |
 | [CHANGELOG.md](CHANGELOG.md) | everyone | What changed in each release, and what to do when upgrading |
 
-Each document has a Portuguese version (`-pt.md`).
+Each document has a Portuguese version (`-pt.md`). The release zip has the user documents (README, RUNBOOK, QUICKSTART, SAMPLE-REPORT, ERRORS, GLOSSARY) as PDF and the explainer page, in `Documentation\EN` and `Documentation\PT` (where the files have Portuguese names, e.g. `LEIA-ME.pdf`).

@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator: Messages and errors
 
-> Português: [ERRORS-pt.md](ERRORS-pt.md) · Procedure: [RUNBOOK.md](../RUNBOOK.md) · Code: [ARCHITECTURE.md](ARCHITECTURE.md)
+> Português: [ERRORS-pt.md](ERRORS-pt.md) · Procedure: [RUNBOOK.md](../RUNBOOK.md) · Code: [ARCHITECTURE.md](ARCHITECTURE.md) · Glossary: [GLOSSARY.md](GLOSSARY.md)
 
 Every message the tool can print, in the order a run meets them: what it means and what to do. **Who** says who fixes it: *you* (the person running the tool) or *IT* (the IT/dev team).
 

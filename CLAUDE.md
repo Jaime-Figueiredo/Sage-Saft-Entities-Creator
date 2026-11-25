@@ -24,7 +24,7 @@ src/main/java/EntitiesCreator/
 src/main/resources/    sage-schema.sql: SSMS CREATE TABLE export of Terce/Conta (no USE line), packaged in the jar
                        config-example.xml: sample config.xml written on the first run
 src/test/java/         JUnit 5 unit tests (no database access)
-docs/                  ARCHITECTURE, QUICKSTART, SAMPLE-REPORT, ERRORS (each with a -pt.md twin)
+docs/                  ARCHITECTURE, QUICKSTART, SAMPLE-REPORT, ERRORS, GLOSSARY (each with a -pt.md twin)
 scripts/               build-javadoc.ps1 (Javadoc HTML via a SUBST drive: the plugin breaks on the comma in the path)
 src/Files/             LOCAL DATA ONLY (real SAF-T files, exports, reports). Only Run.bat is tracked.
 ```

@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator: Quick start
 
-> Português: [QUICKSTART-pt.md](QUICKSTART-pt.md) · Full procedure: [RUNBOOK.md](../RUNBOOK.md) · Messages: [ERRORS.md](ERRORS.md)
+> Português: [QUICKSTART-pt.md](QUICKSTART-pt.md) · Full procedure: [RUNBOOK.md](../RUNBOOK.md) · Messages: [ERRORS.md](ERRORS.md) · Glossary: [GLOSSARY.md](GLOSSARY.md)
 
 One page to keep next to the PC. It creates the clients that are missing from a Sage for Accountants company **before** you import its SAF-T, so no invoice lands in the generic client account.
 
@@ -9,7 +9,7 @@ One page to keep next to the PC. It creates the clients that are missing from a 
 ## Once per PC
 
 1. Java 21 or later installed (`java -version` in a Command Prompt).
-2. A folder with `Sage-Saft-Entities-Creator.jar` and `Run.bat`.
+2. A folder with `Sage-Saft-Entities-Creator.jar` and `Run.bat` (extract the release zip there).
 3. Double-click `Run.bat`. It creates `%APPDATA%\Sage-Saft-Entities-Creator\config.xml` and stops.
 4. Fill in `config.xml` (Notepad): `url` and `username` from IT, `loadFilesFromCfg` = `false`, `<password>` **left empty**.
 5. Double-click `Run.bat` again, type the database password twice. It is saved encrypted and the tool closes.

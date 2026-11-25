@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator
 
-> English: [README.md](README.md) · Procedimento passo a passo para utilizadores: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Toda a documentação: [secção 10](#10-documentação)
+> English: [README.md](README.md) · Procedimento passo a passo para utilizadores: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Toda a documentação: [secção 10](#10-documentação) · Glossário: [GLOSSARY-pt.md](docs/GLOSSARY-pt.md)
 
 O Sage-Saft-Entities-Creator prepara uma base de dados do **Sage for Accountants** para a importação de um ficheiro SAF-T. Lê os clientes do ficheiro SAF-T (PT), identifica os que ainda não estão criados como clientes na base de dados da contabilidade e cria-os, cada um com a sua conta de cliente no sítio certo do plano de contas. Depois disso, o SAF-T pode ser importado e cada fatura é lançada na conta do cliente correto.
 
@@ -113,6 +113,14 @@ powershell -ExecutionPolicy Bypass -File scripts\build-javadoc.ps1
 ```
 
 O script é necessário porque o plugin de Javadoc falha com a vírgula do caminho OneDrive deste projeto; numa pasta sem vírgula, `mvn javadoc:javadoc` funciona diretamente. Ver [docs/ARCHITECTURE-pt.md](docs/ARCHITECTURE-pt.md#9-referência-do-código-javadoc).
+
+Para gerar o zip da versão (`target\release\Sage-Saft-Entities-Creator-<versão>.zip`: o jar com o nome `Sage-Saft-Entities-Creator.jar`, o `Run.bat` e uma pasta `Documentation` com as subpastas `EN` e `PT`, que têm os documentos para utilizadores em PDF e a página explicativa):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
+```
+
+Corre o `mvn package` e o `scripts\docs_to_pdf.py`, que imprime os documentos em PDF com o Microsoft Edge (ou o Chrome), incluindo os fluxogramas (desenhados com o Mermaid, por isso precisa de acesso à internet). Precisa do [uv](https://docs.astral.sh/uv/) para correr o script Python. Ver o [RUNBOOK-pt.md](RUNBOOK-pt.md) para lançar uma versão.
 
 ## 5. Configuração
 
@@ -346,8 +354,10 @@ src/main/resources/
 ├── config-example.xml                # config.xml de exemplo criado na primeira execução (incluído no jar)
 └── sage-schema.sql                   # Exportação CREATE TABLE de Terce/Conta feita no SSMS, sem linha USE (incluída no jar)
 src/test/java/EntitiesCreator/        # Testes unitários (JUnit 5)
-docs/                                 # Arquitetura, guia rápido, relatório de exemplo, mensagens e erros (EN + PT); páginas HTML em explainer/
+docs/                                 # Arquitetura, guia rápido, relatório de exemplo, mensagens e erros, glossário (EN + PT); páginas HTML em explainer/
 scripts/build-javadoc.ps1             # Gera o Javadoc em HTML (contorna a vírgula do caminho OneDrive)
+scripts/build-release.ps1             # Gera o zip da versão (jar, Run.bat, documentação para utilizadores em EN e PT)
+scripts/docs_to_pdf.py                # Imprime a documentação em PDF (usado pelo build-release.ps1)
 CHANGELOG-pt.md                       # Alterações por versão
 ```
 
@@ -367,8 +377,9 @@ Cada pacote tem um `package-info.java` com a sua descrição Javadoc.
 | [docs/SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md) | operadores | Um relatório de teste e um de execução real explicados linha a linha |
 | [docs/explainer/](docs/explainer/sage-saft-entities-creator-explainer-pt.html) | operadores, contabilistas | Página explicativa visual (abrir num browser): a execução, o percurso de um cliente na decisão, a numeração, as verificações, o relatório. Um ficheiro HTML por língua (`-en`, `-pt`) |
 | [docs/ERRORS-pt.md](docs/ERRORS-pt.md) | operadores, IT | Todas as mensagens da consola e linhas do relatório: significado, o que fazer, quem |
+| [docs/GLOSSARY-pt.md](docs/GLOSSARY-pt.md) | todos | Os termos usados: Sage, SAF-T, a ferramenta, e os nomes da base de dados como `Terce` |
 | [docs/ARCHITECTURE-pt.md](docs/ARCHITECTURE-pt.md) | programadores | Pacotes, fluxo da execução, classificação, numeração, gravações, testes, regras para alterações |
 | Javadoc (`scripts\build-javadoc.ps1`) | programadores | Todas as classes e métodos (em inglês) |
 | [CHANGELOG-pt.md](CHANGELOG-pt.md) | todos | O que mudou em cada versão, e o que fazer ao atualizar |
 
-Cada documento tem uma versão em inglês (sem `-pt`).
+Cada documento tem uma versão em inglês (sem `-pt`). O zip da versão tem os documentos para utilizadores em `Documentation\EN` (em inglês) e `Documentation\PT`: LEIA-ME, MANUAL-DE-OPERACAO, GUIA-RAPIDO, COMO-LER-O-RELATORIO, MENSAGENS-E-ERROS e GLOSSARIO em PDF, e a página explicativa COMO-FUNCIONA.html.
