@@ -1,13 +1,28 @@
 package EntitiesCreator.Classes;
 
+/**
+ * The outcome of an operation: a {@link Type}, plus a value or an exception.
+ *
+ * <p>Used for reading the config ({@code OpResult<Config>}) and for each database write
+ * ({@code OpResult<EntityClass>}, whose value is the entity even when the write failed, so the report can list it).
+ *
+ * @param <T> the type of the value
+ */
 public class OpResult<T> {
 
+    /** What happened. */
     public enum Type {
+        /** The operation worked; the value holds the result. */
         SUCCESS,
+        /** The operation failed (not used at the moment). */
         FAILURE,
+        /** A database write failed and was rolled back; the value holds the entity. */
         SQL_ERROR,
+        /** {@code config.xml} didn't exist; a sample was written and must be filled in. */
         CONFIG_CREATED,
+        /** An exception was caught; the error holds it. */
         EX_ERROR,
+        /** The operation was cancelled (not used at the moment). */
         EXITED
     }
 
@@ -19,7 +34,7 @@ public class OpResult<T> {
 
     //<editor-fold desc="Construtores" defaultstate="collapsed">
     /**
-     * Construtor.
+     * Creates an empty result: no type, value or error.
      */
     public OpResult() {
         this.type = null;
@@ -28,9 +43,9 @@ public class OpResult<T> {
     }
 
     /**
-     * Construtor.
+     * Creates a result with a type only.
      *
-     * @param type Tipo de resultado.
+     * @param type the result type
      */
     public OpResult(Type type) {
         super();
@@ -38,10 +53,10 @@ public class OpResult<T> {
     }
 
     /**
-     * Construtor.
+     * Creates a result with a type and a value.
      *
-     * @param type Tipo de resultado.
-     * @param value Objeto/Valor.
+     * @param type  the result type
+     * @param value the value
      */
     public OpResult(Type type, T value) {
         super();
@@ -50,10 +65,10 @@ public class OpResult<T> {
     }
 
     /**
-     * Construtor.
+     * Creates a result with a type and the exception that caused it.
      *
-     * @param type Tipo de resultado.
-     * @param error Exception
+     * @param type  the result type
+     * @param error the exception
      */
     public OpResult(Type type, Exception error) {
         super();
@@ -64,27 +79,21 @@ public class OpResult<T> {
 
     //<editor-fold desc="Getters" defaultstate="collapsed">
     /**
-     * Obter o tipo de resultado.
-     *
-     * @return TypeResult
+     * @return the result type
      */
     public Type getType() {
         return type;
     }
 
     /**
-     * Obter o valor do resultado.
-     *
-     * @return Objeto de Tipo.
+     * @return the value, or {@code null} when there is none
      */
     public T getValue() {
         return value;
     }
 
     /**
-     * Obter o erro do resultado.
-     *
-     * @return Exception
+     * @return the exception, or {@code null} when there is none
      */
     public Exception getError() {
         return error;
@@ -95,6 +104,6 @@ public class OpResult<T> {
     public String toString() {
         return "OpResult{" + "type=" + type + ", value=" + value + ", error=" + error + '}';
     }
-    
-    
+
+
 }

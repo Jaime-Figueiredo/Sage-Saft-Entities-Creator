@@ -1,6 +1,6 @@
 # EntitiesCreator
 
-> English: [README.md](README.md) · Procedimento passo a passo para utilizadores: [RUNBOOK-pt.md](RUNBOOK-pt.md)
+> English: [README.md](README.md) · Procedimento passo a passo para utilizadores: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Toda a documentação: [secção 10](#10-documentação)
 
 O EntitiesCreator prepara uma base de dados do **Sage for Accountants** para a importação de um ficheiro SAF-T. Lê os clientes do ficheiro SAF-T (PT), identifica os que ainda não estão criados como clientes na base de dados da contabilidade e cria-os, cada um com a sua conta de cliente no sítio certo do plano de contas. Depois disso, o SAF-T pode ser importado e cada fatura é lançada na conta do cliente correto.
 
@@ -105,6 +105,14 @@ Não acrescente `clean`: a pasta do projeto é sincronizada pelo OneDrive, que b
 O `mvn package` corre também os testes unitários (`src/test/java`); a compilação falha se algum falhar.
 
 Gera um jar autónomo (com as dependências incluídas): `target/EntitiesCreator-<versão>.jar`, em que `<versão>` é a `<version>` do `pom.xml` (p. ex. `EntitiesCreator-1.0.0.jar`).
+
+Para gerar a documentação do código (Javadoc em HTML, em `target\reports\apidocs\index.html`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-javadoc.ps1
+```
+
+O script é necessário porque o plugin de Javadoc falha com a vírgula do caminho OneDrive deste projeto; numa pasta sem vírgula, `mvn javadoc:javadoc` funciona diretamente. Ver [docs/ARCHITECTURE-pt.md](docs/ARCHITECTURE-pt.md#9-referência-do-código-javadoc).
 
 ## 5. Configuração
 
@@ -338,6 +346,29 @@ src/main/resources/
 ├── config-example.xml                # config.xml de exemplo criado na primeira execução (incluído no jar)
 └── sage-schema.sql                   # Exportação CREATE TABLE de Terce/Conta feita no SSMS, sem linha USE (incluída no jar)
 src/test/java/EntitiesCreator/        # Testes unitários (JUnit 5)
+docs/                                 # Arquitetura, guia rápido, relatório de exemplo, mensagens e erros (EN + PT); páginas HTML em explainer/
+scripts/build-javadoc.ps1             # Gera o Javadoc em HTML (contorna a vírgula do caminho OneDrive)
+CHANGELOG-pt.md                       # Alterações por versão
 ```
 
+Cada pacote tem um `package-info.java` com a sua descrição Javadoc.
+
 **Dependências:** `mssql-jdbc` (SQL Server), `xercesImpl` (XML), `jna-platform` (DPAPI do Windows). Testes: `junit-jupiter`.
+
+---
+
+## 10. Documentação
+
+| Documento | Para | O que cobre |
+|---|---|---|
+| [README-pt.md](README-pt.md) (este ficheiro) | todos | Problema, solução, configuração, resultados, riscos |
+| [RUNBOOK-pt.md](RUNBOOK-pt.md) | operadores, IT | Procedimento completo para cada importação de SAF-T, resolução de problemas |
+| [docs/QUICKSTART-pt.md](docs/QUICKSTART-pt.md) | operadores | Uma página para imprimir: configuração e a lista de verificação de cada importação |
+| [docs/SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md) | operadores | Um relatório de teste e um de execução real explicados linha a linha |
+| [docs/explainer/](docs/explainer/entitiescreator-explainer-pt.html) | operadores, contabilistas | Página explicativa visual (abrir num browser): a execução, o percurso de um cliente na decisão, a numeração, as verificações, o relatório. Um ficheiro HTML por língua (`-en`, `-pt`) |
+| [docs/ERRORS-pt.md](docs/ERRORS-pt.md) | operadores, IT | Todas as mensagens da consola e linhas do relatório: significado, o que fazer, quem |
+| [docs/ARCHITECTURE-pt.md](docs/ARCHITECTURE-pt.md) | programadores | Pacotes, fluxo da execução, classificação, numeração, gravações, testes, regras para alterações |
+| Javadoc (`scripts\build-javadoc.ps1`) | programadores | Todas as classes e métodos (em inglês) |
+| [CHANGELOG-pt.md](CHANGELOG-pt.md) | todos | O que mudou em cada versão, e o que fazer ao atualizar |
+
+Cada documento tem uma versão em inglês (sem `-pt`).

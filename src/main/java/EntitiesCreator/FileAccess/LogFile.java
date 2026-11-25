@@ -20,6 +20,8 @@ public class LogFile {
     /**
      * Starts writing the log to the given file. If the file can't be opened, the run goes on
      * with console logging only.
+     *
+     * @param logFile the log file; an existing file is overwritten
      */
     public static void start(File logFile) {
         System.setProperty("java.util.logging.SimpleFormatter.format", "%1$tF %1$tT %4$s %3$s: %5$s%6$s%n");

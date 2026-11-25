@@ -6,6 +6,12 @@ import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Opens and closes JDBC connections to SQL Server. There is no pool: each read or write opens its own
+ * connection and closes it when done.
+ *
+ * <p>The connection is not encrypted ({@code Encrypt=False}); see risk S3 in the README.
+ */
 public class SqlController {
 
     //<editor-fold desc="Variáveis" defaultstate="collapsed">
@@ -18,12 +24,12 @@ public class SqlController {
 
 
     /**
-     * Função para configurar a conexão a base de dados e testa-la.
+     * Sets the connection parameters used by every later {@link #GetConnection()}. Doesn't connect.
      *
-     * @param ip Database IP Address
-     * @param name Database Name
-     * @param login Database Login Username
-     * @param password Database Login Password
+     * @param ip       SQL Server host, with the instance or port if needed (e.g. {@code SERVER\SQLEXPRESS})
+     * @param name     database name (e.g. {@code LEL2026ACtb})
+     * @param login    SQL Server login
+     * @param password SQL Server password (already decrypted)
      */
     public static void SetConnectionParameters(String ip, String name, String login, String password) {
         connectionUrl = String.format("jdbc:sqlserver://%s;database=%s;user=%s;password=%s;loginTimeout=50;Encrypt=False;TrustServerCertificate=True", ip, name, login, password);
@@ -31,9 +37,10 @@ public class SqlController {
     }
 
     /**
-     * Obter a conexão ao banco de dados.
+     * Opens a new connection. The caller closes it with {@link #CloseConnection(Connection)}.
      *
-     * @return Connection
+     * @return a new, open connection
+     * @throws SQLException when the server can't be reached or the login fails
      */
     public static Connection GetConnection() throws SQLException {
 
@@ -41,9 +48,9 @@ public class SqlController {
     }
 
     /**
-     * Fechar a conexão a partir de Connection.
+     * Closes a connection opened by {@link #GetConnection()}. A failure is logged, not thrown.
      *
-     * @param conn Connection criar pelo GetConnection().
+     * @param conn the connection; {@code null} or already closed is fine
      */
     public static void CloseConnection(Connection conn) {
         if (conn != null) {

@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
  */
 public class DatabaseCheck {
 
+    /** Classpath location of the SSMS export of {@code Terce} and {@code Conta}. */
     public static final String SCHEMA_RESOURCE = "/sage-schema.sql";
 
     /** The columns the tool reads or writes; only these are compared, the rest of the export is ignored. */
@@ -65,6 +66,11 @@ public class DatabaseCheck {
 
     /**
      * Runs all checks and returns the problems found; an empty list means the database can be used.
+     * Only reads: {@code INFORMATION_SCHEMA.COLUMNS} and one {@code COUNT(*)} on {@code Conta}.
+     *
+     * @return one operator-readable line per problem, e.g. {@code "Terce.Nome: length is 40, expected 60"}
+     * @throws SQLException when the database can't be queried
+     * @throws IOException  when {@code sage-schema.sql} is missing from the jar or invalid
      */
     public static List<String> check() throws SQLException, IOException {
         List<ExpectedColumn> expected = loadExpectedSchema();

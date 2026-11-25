@@ -10,6 +10,16 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Assigns client account numbers.
+ *
+ * <p>Reads the {@code 21…} accounts, finds the last client account of each letter group under {@code 21111}
+ * (groups must be named {@code Clientes X}), and gives each entity to create or update the next number in the
+ * group of its name's first letter. Entities with no matching group, or whose group is full ({@code …999}), are
+ * moved to the manual lists of {@link EntitiesProcessing}.
+ *
+ * <p>Call order: {@link #processAccounts()}, {@link #filterLastAccounts()}, {@link #matchAccountsToClients()}.
+ */
 public class AccountsProcessing {
 
     /** A letter group under 21111 must be named "Clientes X", X being one letter (T5). */
@@ -23,15 +33,30 @@ public class AccountsProcessing {
 
 
 
+    /**
+     * Reads the client accounts ({@code 21…}) from {@code Conta}.
+     *
+     * @throws SQLException when the database can't be read
+     */
     public static void processAccounts() throws SQLException {
         clientsAccount = AccountsInteraction.getAllAccountsFrom21();
     }
 
-    /** Groups under 21111 whose name is not "Clientes X"; they are left out of the numbering and reported. */
+    /**
+     * Groups under 21111 whose name is not "Clientes X"; they are left out of the numbering and reported.
+     *
+     * @return the groups, keyed by account number
+     */
     public static LinkedHashMap<String, Account> getInvalidClientGroups() {
         return InvalidClientGroups;
     }
 
+    /**
+     * Finds the last client account of each {@code Clientes X} group under {@code 21111}; an empty group starts
+     * at group number + {@code 000}. Groups with another name go to {@link #getInvalidClientGroups()}.
+     *
+     * @throws RuntimeException when account {@code 21111} doesn't exist
+     */
     public static void filterLastAccounts() {
         Account nationalMarketAccount = clientsAccount.getAccountByNumber("21111");
         if (nationalMarketAccount != null) {
@@ -54,6 +79,11 @@ public class AccountsProcessing {
         }
     }
 
+    /**
+     * Assigns the next account number of the matching letter group to each entity to create (from
+     * {@code EntitiesInternal}) and to each existing entity that needs a client account (from
+     * {@code EntitiesToAddClientAccounts}). Entities that get no number go to the external or manual list.
+     */
     public static void matchAccountsToClients() {
 
         Iterator<Map.Entry<String, EntityClass>> iterator = EntitiesProcessing.getEntitiesInternal().entrySet().iterator();

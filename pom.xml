@@ -48,6 +48,23 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
             </plugin>
+            <!-- Code documentation (HTML): mvn javadoc:javadoc -> target/reports/apidocs/index.html.
+                 Not bound to a phase, so "mvn package" stays as fast as before. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.11.2</version>
+                <configuration>
+                    <!-- Package-private helpers (NIF check, numbering, schema parsing) are documented too -->
+                    <show>package</show>
+                    <doctitle>EntitiesCreator ${project.version}</doctitle>
+                    <windowtitle>EntitiesCreator ${project.version}</windowtitle>
+                    <doclint>all,-missing</doclint>
+                    <encoding>UTF-8</encoding>
+                    <docencoding>UTF-8</docencoding>
+                    <charset>UTF-8</charset>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
