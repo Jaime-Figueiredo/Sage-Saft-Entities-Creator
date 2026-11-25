@@ -2,11 +2,13 @@
 
 > English: [CHANGELOG.md](CHANGELOG.md)
 
-Todas as alterações que afetam quem usa a ferramenta ou a compilação, da mais recente para a mais antiga. Os IDs entre parênteses (B1, T2, S1…) são os riscos do [README](README-pt.md#8-riscos). As versões são marcadas `vX.Y.Z` no `main`, com o jar anexado à release no GitHub.
+Todas as alterações que afetam quem usa a ferramenta ou a compilação, da mais recente para a mais antiga. Os IDs entre parênteses (B1, T2, S1…) são os riscos do [README](README-pt.md#8-riscos). As versões são marcadas `vX.Y.Z` no `main`, com um zip anexado à release no GitHub (o jar, o `Run.bat` e a documentação em PDF).
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/): **Adicionado**, **Alterado**, **Removido**, **Corrigido**, **Segurança**. As alterações que exigem ação na atualização estão marcadas **⚠ Atualização**.
 
 ## [Não publicado]
+
+## [2.0.0] - 2026-11-25
 
 ### ⚠ Atualização
 
@@ -24,7 +26,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/): *
 - **Ficheiro de log** junto ao relatório, com o mesmo nome e `.log`, com todos os erros e stack traces (O6).
 - Secções do relatório **SAF-T Customers Skipped (missing CustomerTaxID or CompanyName)** (T3) e **Account Groups Under 21111 Not Named 'Clientes X' (not used)** (T5). As secções vazias mostram `(no data)`.
 - Testes unitários (JUnit 5), corridos pelo `mvn package` (T11).
-- Documentação: Javadoc em todas as classes e `scripts\build-javadoc.ps1` para gerar o HTML; [arquitetura](docs/ARCHITECTURE-pt.md), [guia rápido](docs/QUICKSTART-pt.md), [relatório de exemplo](docs/SAMPLE-REPORT-pt.md) e [mensagens e erros](docs/ERRORS-pt.md), em inglês e português; este registo de alterações.
+- Documentação: Javadoc em todas as classes e `scripts\build-javadoc.ps1` para gerar o HTML; [arquitetura](docs/ARCHITECTURE-pt.md), [guia rápido](docs/QUICKSTART-pt.md), [relatório de exemplo](docs/SAMPLE-REPORT-pt.md) e [mensagens e erros](docs/ERRORS-pt.md), [glossário](docs/GLOSSARY-pt.md), em inglês e português; este registo de alterações.
+- **Zip da versão** `Sage-Saft-Entities-Creator-<versão>.zip`: o jar, o `Run.bat` e uma pasta `Documentation` com as subpastas `EN` e `PT`: na `PT`, LEIA-ME, MANUAL-DE-OPERACAO, GUIA-RAPIDO, COMO-LER-O-RELATORIO, MENSAGENS-E-ERROS e GLOSSARIO em PDF, e a página explicativa COMO-FUNCIONA.html; na `EN`, os mesmos documentos em inglês. Gerado pelo `scripts\build-release.ps1`.
 
 ### Alterado
 
@@ -62,5 +65,6 @@ Primeira versão.
 - NIFs PT inválidos (incl. clientes estrangeiros), nomes sem grupo de letra e grupos cheios ficam listados no relatório para criação manual.
 - Lê e grava diretamente no SQL Server, ou trabalha a partir de exportações CSV e escreve um ficheiro de script.
 
-[Não publicado]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/compare/v1.0.0...HEAD
+[Não publicado]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/releases/tag/v2.0.0
 [1.0.0]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/releases/tag/v1.0.0

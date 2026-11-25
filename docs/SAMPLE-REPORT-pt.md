@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator: Como ler o relatório
 
-> English: [SAMPLE-REPORT.md](SAMPLE-REPORT.md) · Procedimento: [RUNBOOK-pt.md](../RUNBOOK-pt.md) · Referência das secções: [README §7](../README-pt.md#7-resultados)
+> English: [SAMPLE-REPORT.md](SAMPLE-REPORT.md) · Procedimento: [RUNBOOK-pt.md](../RUNBOOK-pt.md) · Referência das secções: [README §7](../README-pt.md#7-resultados) · Glossário: [GLOSSARY-pt.md](GLOSSARY-pt.md)
 
 Esta página percorre um relatório de teste (dry run) e o relatório da execução real que se segue, linha a linha, e diz o que verificar e o que fazer. **Todos os nomes, NIFs e contas são fictícios.** Os títulos das secções e as linhas do relatório estão em inglês, tal como a ferramenta os escreve.
 

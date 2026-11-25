@@ -6,7 +6,7 @@
 
     <groupId>org.example</groupId>
     <artifactId>Sage-Saft-Entities-Creator</artifactId>
-    <version>1.0.0</version>
+    <version>2.0.0</version>
 
     <properties>
         <!-- O2: Java 21 LTS, so the jar runs on any Java 21 or newer -->

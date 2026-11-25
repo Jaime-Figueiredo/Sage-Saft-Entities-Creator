@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator: Manual de Operação
 
-> English: [RUNBOOK.md](RUNBOOK.md) · Documentação técnica: [README-pt.md](README-pt.md) · Versão numa página: [QUICKSTART-pt.md](docs/QUICKSTART-pt.md) · Relatório explicado: [SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md) · Todas as mensagens: [ERRORS-pt.md](docs/ERRORS-pt.md)
+> English: [RUNBOOK.md](RUNBOOK.md) · Documentação técnica: [README-pt.md](README-pt.md) · Versão numa página: [QUICKSTART-pt.md](docs/QUICKSTART-pt.md) · Relatório explicado: [SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md) · Todas as mensagens: [ERRORS-pt.md](docs/ERRORS-pt.md) · Glossário: [GLOSSARY-pt.md](docs/GLOSSARY-pt.md)
 
 Este manual é para quem **executa** o Sage-Saft-Entities-Creator antes de importar um SAF-T no Sage for Accountants. As partes 1–4 são instruções passo a passo em linguagem simples. A parte 5 é a resolução de problemas técnicos, para a equipa de IT/desenvolvimento.
 
@@ -202,12 +202,20 @@ Para compilar e instalar uma nova versão (corre também os testes unitários):
 mvn package
 ```
 
-Copie `target\Sage-Saft-Entities-Creator-<versão>.jar` (a versão do `pom.xml`, p. ex. `Sage-Saft-Entities-Creator-1.0.0.jar`) para a pasta dos utilizadores com o nome `Sage-Saft-Entities-Creator.jar`. O `Run.bat` contém:
+Copie `target\Sage-Saft-Entities-Creator-<versão>.jar` (a versão do `pom.xml`, p. ex. `Sage-Saft-Entities-Creator-2.0.0.jar`) para a pasta dos utilizadores com o nome `Sage-Saft-Entities-Creator.jar`. O `Run.bat` contém:
 
 ```bat
 java -jar Sage-Saft-Entities-Creator.jar
 pause
 ```
+
+**Lançar uma versão.** Defina a `<version>` no `pom.xml` e atualize o `CHANGELOG.md`/`CHANGELOG-pt.md`; depois gere o zip da versão:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
+```
+
+Cria `target\release\Sage-Saft-Entities-Creator-<versão>.zip` com o `Sage-Saft-Entities-Creator.jar`, o `Run.bat` e uma pasta `Documentation` com as subpastas `EN` e `PT` (na `PT`: LEIA-ME, MANUAL-DE-OPERACAO, GUIA-RAPIDO, COMO-LER-O-RELATORIO, MENSAGENS-E-ERROS e GLOSSARIO em PDF, e a página explicativa COMO-FUNCIONA.html; na `EN`, os mesmos documentos em inglês). Precisa do [uv](https://docs.astral.sh/uv/), do Microsoft Edge ou do Google Chrome, e de acesso à internet (para os fluxogramas). Depois de o pull request entrar no `main`, marque `vX.Y.Z` e anexe o zip à release no GitHub. Os utilizadores extraem o zip para a sua pasta, substituindo o jar e o `Run.bat`; o `config.xml` não está no zip e fica como está.
 
 ---
 

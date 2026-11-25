@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator: Reading the report
 
-> Português: [SAMPLE-REPORT-pt.md](SAMPLE-REPORT-pt.md) · Procedure: [RUNBOOK.md](../RUNBOOK.md) · Section reference: [README §7](../README.md#7-output)
+> Português: [SAMPLE-REPORT-pt.md](SAMPLE-REPORT-pt.md) · Procedure: [RUNBOOK.md](../RUNBOOK.md) · Section reference: [README §7](../README.md#7-output) · Glossary: [GLOSSARY.md](GLOSSARY.md)
 
 This page walks through a dry-run report and the real-run report that follows it, line by line, and says what to check and what to do. **All names, NIFs and accounts are made up.**
 

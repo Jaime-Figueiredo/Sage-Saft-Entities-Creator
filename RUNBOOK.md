@@ -1,6 +1,6 @@
 # Sage-Saft-Entities-Creator: Runbook
 
-> Português: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Technical documentation: [README.md](README.md) · One-page version: [QUICKSTART.md](docs/QUICKSTART.md) · Report explained: [SAMPLE-REPORT.md](docs/SAMPLE-REPORT.md) · All messages: [ERRORS.md](docs/ERRORS.md)
+> Português: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Technical documentation: [README.md](README.md) · One-page version: [QUICKSTART.md](docs/QUICKSTART.md) · Report explained: [SAMPLE-REPORT.md](docs/SAMPLE-REPORT.md) · All messages: [ERRORS.md](docs/ERRORS.md) · Glossary: [GLOSSARY.md](docs/GLOSSARY.md)
 
 This runbook is for the people who **run** Sage-Saft-Entities-Creator before a SAF-T import into Sage for Accountants. Parts 1–4 are plain step-by-step instructions. Part 5 is technical troubleshooting for the IT/dev team.
 
@@ -202,12 +202,20 @@ To build and deploy a new version (this also runs the unit tests):
 mvn package
 ```
 
-Copy `target\Sage-Saft-Entities-Creator-<version>.jar` (the version from `pom.xml`, e.g. `Sage-Saft-Entities-Creator-1.0.0.jar`) into the users' folder as `Sage-Saft-Entities-Creator.jar`. `Run.bat` contains:
+Copy `target\Sage-Saft-Entities-Creator-<version>.jar` (the version from `pom.xml`, e.g. `Sage-Saft-Entities-Creator-2.0.0.jar`) into the users' folder as `Sage-Saft-Entities-Creator.jar`. `Run.bat` contains:
 
 ```bat
 java -jar Sage-Saft-Entities-Creator.jar
 pause
 ```
+
+**Releasing a version.** Set `<version>` in `pom.xml` and update `CHANGELOG.md`/`CHANGELOG-pt.md`, then build the release zip:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
+```
+
+It creates `target\release\Sage-Saft-Entities-Creator-<version>.zip` with `Sage-Saft-Entities-Creator.jar`, `Run.bat` and a `Documentation` folder with an `EN` and a `PT` subfolder (README, RUNBOOK, QUICKSTART, SAMPLE-REPORT, ERRORS and GLOSSARY as PDF, and the explainer page; the PT files have Portuguese names, e.g. `LEIA-ME.pdf`). It needs [uv](https://docs.astral.sh/uv/), Microsoft Edge or Google Chrome, and internet access (for the flowcharts). After the pull request is merged into `main`, tag `vX.Y.Z` and attach the zip to the GitHub release. Users extract the zip into their folder, replacing the jar and `Run.bat`; `config.xml` isn't in the zip and stays as it is.
 
 ---
 

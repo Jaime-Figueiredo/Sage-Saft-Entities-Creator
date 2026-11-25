@@ -2,11 +2,13 @@
 
 > Português: [CHANGELOG-pt.md](CHANGELOG-pt.md)
 
-Every change that affects users or the build, newest first. The IDs in brackets (B1, T2, S1…) are the risks in the [README](README.md#8-risks). Releases are tagged `vX.Y.Z` on `main`, with the jar attached to the GitHub release.
+Every change that affects users or the build, newest first. The IDs in brackets (B1, T2, S1…) are the risks in the [README](README.md#8-risks). Releases are tagged `vX.Y.Z` on `main`, with a zip attached to the GitHub release (the jar, `Run.bat` and the documentation as PDF).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): **Added**, **Changed**, **Removed**, **Fixed**, **Security**. Changes that need action when upgrading are marked **⚠ Upgrade**.
 
 ## [Unreleased]
+
+## [2.0.0] - 2026-11-25
 
 ### ⚠ Upgrade
 
@@ -24,7 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): **A
 - **Log file** next to the report, same name with `.log`, with every error and stack trace (O6).
 - Report sections **SAF-T Customers Skipped (missing CustomerTaxID or CompanyName)** (T3) and **Account Groups Under 21111 Not Named 'Clientes X' (not used)** (T5). Empty sections show `(no data)`.
 - Unit tests (JUnit 5), run by `mvn package` (T11).
-- Documentation: Javadoc on all classes and `scripts\build-javadoc.ps1` to build the HTML; [architecture](docs/ARCHITECTURE.md), [quick start](docs/QUICKSTART.md), [sample report](docs/SAMPLE-REPORT.md) and [messages and errors](docs/ERRORS.md), in English and Portuguese; this changelog.
+- Documentation: Javadoc on all classes and `scripts\build-javadoc.ps1` to build the HTML; [architecture](docs/ARCHITECTURE.md), [quick start](docs/QUICKSTART.md), [sample report](docs/SAMPLE-REPORT.md) and [messages and errors](docs/ERRORS.md), [glossary](docs/GLOSSARY.md), in English and Portuguese; this changelog.
+- **Release zip** `Sage-Saft-Entities-Creator-<version>.zip`: the jar, `Run.bat` and a `Documentation` folder with `EN` and `PT` subfolders: README, RUNBOOK, QUICKSTART, SAMPLE-REPORT, ERRORS and GLOSSARY as PDF, and the explainer page (Portuguese file names in `PT`, e.g. `LEIA-ME.pdf`). Built by `scripts\build-release.ps1`.
 
 ### Changed
 
@@ -62,5 +65,6 @@ First release.
 - Invalid PT NIFs (incl. foreign clients), names without a letter group, and full groups are listed in the report for manual creation.
 - Reads from and writes to SQL Server directly, or works from CSV exports and writes a script file.
 
-[Unreleased]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/releases/tag/v2.0.0
 [1.0.0]: https://github.com/Jaime-Figueiredo/Sage-Saft-Entities-Creator/releases/tag/v1.0.0
