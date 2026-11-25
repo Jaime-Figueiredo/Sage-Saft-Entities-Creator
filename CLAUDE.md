@@ -1,4 +1,4 @@
-# Sage-Saft-Entities-Creator (EntitiesCreator)
+# Sage-Saft-Entities-Creator
 
 Java command-line tool that prepares a **Sage for Accountants** company database for a SAF-T (PT) import. It reads
 the customers in a SAF-T file and creates the missing ones in SQL Server, each with a client account in the right
@@ -39,8 +39,8 @@ Java 21+ (compiled with `release` 21; the PC has JDK 25). Maven is not on PATH; 
 
 - Don't use `clean`: the folder is synced by OneDrive, which locks `target/test-classes`, so `mvn clean` fails.
   Add `-o` (offline) when the dependencies are already in `~/.m2`.
-- Output: `target/EntitiesCreator-<version>.jar`, with `<version>` from `pom.xml` (e.g. `EntitiesCreator-1.0.0.jar`; shaded, all dependencies included). Users run it as
-  `EntitiesCreator.jar` through `Run.bat`.
+- Output: `target/Sage-Saft-Entities-Creator-<version>.jar`, with `<version>` from `pom.xml` (e.g. `Sage-Saft-Entities-Creator-1.0.0.jar`; shaded, all dependencies included). Users run it as
+  `Sage-Saft-Entities-Creator.jar` through `Run.bat`.
 - `package` runs the unit tests; they don't touch the database. Before saying a change is done, run the build above
   and report the result. After changing the compiler target, delete `target/classes` first (incremental builds keep
   stale class files).
@@ -77,7 +77,8 @@ Java 21+ (compiled with `release` 21; the PC has JDK 25). Maven is not on PATH; 
 
 ## Code conventions
 
-- Keep the existing package `EntitiesCreator` and class names; small, reviewable changes.
+- Keep the existing package `EntitiesCreator` and class names (the product is named Sage-Saft-Entities-Creator, the Java
+  package keeps its old name); small, reviewable changes.
 - All database writes go through prepared statements, one transaction per entity (`EntitiesInteraction`).
 - Names are cut to 50 characters before writing to `Terce`/`Conta`.
 - Console and report messages are in English; keep the report section titles stable (the runbook quotes them).

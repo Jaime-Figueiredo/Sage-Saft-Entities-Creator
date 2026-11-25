@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.example</groupId>
-    <artifactId>EntitiesCreator</artifactId>
+    <artifactId>Sage-Saft-Entities-Creator</artifactId>
     <version>1.0.0</version>
 
     <properties>
@@ -57,8 +57,8 @@
                 <configuration>
                     <!-- Package-private helpers (NIF check, numbering, schema parsing) are documented too -->
                     <show>package</show>
-                    <doctitle>EntitiesCreator ${project.version}</doctitle>
-                    <windowtitle>EntitiesCreator ${project.version}</windowtitle>
+                    <doctitle>Sage-Saft-Entities-Creator ${project.version}</doctitle>
+                    <windowtitle>Sage-Saft-Entities-Creator ${project.version}</windowtitle>
                     <doclint>all,-missing</doclint>
                     <encoding>UTF-8</encoding>
                     <docencoding>UTF-8</docencoding>

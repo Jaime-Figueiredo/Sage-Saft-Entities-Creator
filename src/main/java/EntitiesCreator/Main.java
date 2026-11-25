@@ -29,7 +29,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Entry point of EntitiesCreator.
+ * Entry point of Sage-Saft-Entities-Creator.
  *
  * <p>The run goes through these steps, stopping at the first one that fails:
  * <ol>

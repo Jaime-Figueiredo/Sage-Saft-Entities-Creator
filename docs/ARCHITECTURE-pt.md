@@ -1,4 +1,4 @@
-# EntitiesCreator: Arquitetura
+# Sage-Saft-Entities-Creator: Arquitetura
 
 > English: [ARCHITECTURE.md](ARCHITECTURE.md) · Visão geral e configuração: [README-pt.md](../README-pt.md) · Referência do código: Javadoc (ver [Referência do código](#9-referência-do-código-javadoc))
 
@@ -8,7 +8,7 @@ Este documento é para quem desenvolve. Explica como o código está organizado,
 
 ## 1. Forma do programa
 
-O EntitiesCreator é um programa de linha de comandos de execução única: arranca, processa **um ficheiro SAF-T** contra **uma base de dados de empresa**, escreve um relatório e termina. Não há servidor, não há interface além de uma janela de escolha de ficheiro e perguntas na consola, e não guarda estado entre execuções (além do `config.xml`).
+O Sage-Saft-Entities-Creator é um programa de linha de comandos de execução única: arranca, processa **um ficheiro SAF-T** contra **uma base de dados de empresa**, escreve um relatório e termina. Não há servidor, não há interface além de uma janela de escolha de ficheiro e perguntas na consola, e não guarda estado entre execuções (além do `config.xml`).
 
 | Pacote | Responsabilidade | Classes |
 |---|---|---|

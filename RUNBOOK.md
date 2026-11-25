@@ -1,8 +1,8 @@
-# EntitiesCreator: Runbook
+# Sage-Saft-Entities-Creator: Runbook
 
 > Português: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Technical documentation: [README.md](README.md) · One-page version: [QUICKSTART.md](docs/QUICKSTART.md) · Report explained: [SAMPLE-REPORT.md](docs/SAMPLE-REPORT.md) · All messages: [ERRORS.md](docs/ERRORS.md)
 
-This runbook is for the people who **run** EntitiesCreator before a SAF-T import into Sage for Accountants. Parts 1–4 are plain step-by-step instructions. Part 5 is technical troubleshooting for the IT/dev team.
+This runbook is for the people who **run** Sage-Saft-Entities-Creator before a SAF-T import into Sage for Accountants. Parts 1–4 are plain step-by-step instructions. Part 5 is technical troubleshooting for the IT/dev team.
 
 ---
 
@@ -20,7 +20,7 @@ Sage keeps **one database per client, per year**. The client code (e.g. `LEL`) i
 
 ## 2. The solution
 
-**Create the missing clients first, then import the SAF-T.** EntitiesCreator does the first part for you:
+**Create the missing clients first, then import the SAF-T.** Sage-Saft-Entities-Creator does the first part for you:
 
 | The SAF-T customer… | What the tool does |
 |---|---|
@@ -41,7 +41,7 @@ Each client account is created in the group for the first letter of the client's
 Each PC needs:
 
 - **Java 21** or later, available on the command line (`java -version` in a Command Prompt shows the version);
-- a folder containing **`EntitiesCreator.jar`** and **`Run.bat`**;
+- a folder containing **`Sage-Saft-Entities-Creator.jar`** and **`Run.bat`**;
 - the configuration file **`%APPDATA%\Sage-Saft-Entities-Creator\config.xml`**.
 
 If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a sample file, shows a message saying so, and stops. Ask the IT/dev team to fill it in, or fill it in yourself using these values:
@@ -202,10 +202,10 @@ To build and deploy a new version (this also runs the unit tests):
 mvn package
 ```
 
-Copy `target\EntitiesCreator-<version>.jar` (the version from `pom.xml`, e.g. `EntitiesCreator-1.0.0.jar`) into the users' folder as `EntitiesCreator.jar`. `Run.bat` contains:
+Copy `target\Sage-Saft-Entities-Creator-<version>.jar` (the version from `pom.xml`, e.g. `Sage-Saft-Entities-Creator-1.0.0.jar`) into the users' folder as `Sage-Saft-Entities-Creator.jar`. `Run.bat` contains:
 
 ```bat
-java -jar EntitiesCreator.jar
+java -jar Sage-Saft-Entities-Creator.jar
 pause
 ```
 

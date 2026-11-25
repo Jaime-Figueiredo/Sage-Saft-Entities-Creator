@@ -14,6 +14,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/): *
 - Em `<database>`, substitua `<name>` por `<clientCode>` (ex.: `LEL`) e `<year>` (ex.: `2026`). A ferramenta para com uma mensagem enquanto o `<name>` existir.
 - Esvazie a `<password>` uma vez: a ferramenta pede-a e guarda-a encriptada. Uma password em texto simples é recusada.
 - Basta o Java 21 ou superior (era preciso o Java 23).
+- A ferramenta passa a chamar-se **Sage-Saft-Entities-Creator**. O jar é `Sage-Saft-Entities-Creator-<versão>.jar` (instalado como `Sage-Saft-Entities-Creator.jar`) e o `Run.bat` executa esse nome: substitua **os dois** ficheiros na pasta dos utilizadores e apague o antigo `EntitiesCreator.jar`.
 
 ### Adicionado
 
@@ -33,6 +34,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/): *
 - Um grupo de letra tem de se chamar `Clientes X`; a letra vem desse nome (T5).
 - Compilado para Java 21 LTS (O2).
 - O `config.xml` de exemplo é um ficheiro dentro do jar (`config-example.xml`).
+- Mudança de nome de EntitiesCreator para Sage-Saft-Entities-Creator (`artifactId` do Maven, jar, `Run.bat`, documentação). O pacote Java continua a ser `EntitiesCreator`.
 
 ### Removido
 
