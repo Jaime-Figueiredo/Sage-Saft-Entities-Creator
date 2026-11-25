@@ -42,7 +42,7 @@ Each PC needs:
 
 - **Java 21** or later, available on the command line (`java -version` in a Command Prompt shows the version);
 - a folder containing **`EntitiesCreator.jar`** and **`Run.bat`**;
-- the configuration file **`%APPDATA%\EntitiesCreator\config.xml`**.
+- the configuration file **`%APPDATA%\Sage-Saft-Entities-Creator\config.xml`**.
 
 If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a sample file, shows a message saying so, and stops. Ask the IT/dev team to fill it in, or fill it in yourself using these values:
 
@@ -62,7 +62,7 @@ If `config.xml` doesn't exist, double-click `Run.bat` once. The tool creates a s
 
 An older `config.xml` may still contain `getDataViaSQL`, `insertViaSQL` and other file settings. They are no longer used and can stay or be deleted.
 
-> To open the folder, press `Win + R`, type `%APPDATA%\EntitiesCreator` and press Enter. Edit `config.xml` with Notepad.
+> To open the folder, press `Win + R`, type `%APPDATA%\Sage-Saft-Entities-Creator` and press Enter. Edit `config.xml` with Notepad.
 
 ---
 
@@ -84,7 +84,7 @@ An older `config.xml` may still contain `getDataViaSQL`, `insertViaSQL` and othe
 
 1. **Get the SAF-T file** for the client and period, and save it in a folder, e.g. `…\LEL\2026\SAFT\`. The report will be saved in the same folder.
 
-2. **Point the tool to the right database.** Open `%APPDATA%\EntitiesCreator\config.xml` and, inside `<database>`, set `<clientCode>` to **this client** and `<year>` to **this year**. Save the file.
+2. **Point the tool to the right database.** Open `%APPDATA%\Sage-Saft-Entities-Creator\config.xml` and, inside `<database>`, set `<clientCode>` to **this client** and `<year>` to **this year**. Save the file.
    > ⚠️ This is the most important step. With the wrong database, the clients are created in another client's or another year's books.
 
 3. **Back up the company in Sage for Accountants.** The tool writes directly to the database, and there is no "undo". A real run asks whether you made it and won't start if you answer no.

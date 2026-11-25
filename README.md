@@ -108,9 +108,9 @@ This produces a self-contained jar (dependencies included): `target/EntitiesCrea
 
 ## 5. Configuration
 
-The configuration file is `%APPDATA%\EntitiesCreator\config.xml`.
+The configuration file is `%APPDATA%\Sage-Saft-Entities-Creator\config.xml`.
 
-On the **first run**, if the file doesn't exist, the program creates a sample file and exits. Edit it, then run the program again.
+On the **first run**, if the file doesn't exist, the program creates a sample file (a copy of `config-example.xml`, packaged in the jar) and exits. Edit it, then run the program again.
 
 ```xml
 <?xml version="1.1" encoding="UTF-8"?>
@@ -123,7 +123,7 @@ On the **first run**, if the file doesn't exist, the program creates a sample fi
     <files>
         <inputSaftFilePath>src/Files/saft.xml</inputSaftFilePath>
         <outputReportFilePath>src/Files/</outputReportFilePath>
-        <outputReportFileName>Entities_report.txt</outputReportFileName>
+        <outputReportFileName>Entities_Report.txt</outputReportFileName>
     </files>
     <database>
         <url>DataBaseURL</url>
@@ -335,6 +335,7 @@ src/main/java/EntitiesCreator/
     ├── AccountsProcessing.java       # Account plan, letter groups, number assignment
     └── Reporting.java                # Report files (real run and dry run), report name, console summary
 src/main/resources/
+├── config-example.xml                # Sample config.xml written on the first run (packaged in the jar)
 └── sage-schema.sql                   # SSMS CREATE TABLE export of Terce/Conta, no USE line (packaged in the jar)
 src/test/java/EntitiesCreator/        # Unit tests (JUnit 5)
 ```

@@ -1,0 +1,21 @@
+<?xml version="1.1" encoding="UTF-8"?>
+<root>
+    <program>
+        <correctEntitiesCapitalization>true</correctEntitiesCapitalization>
+        <verboseOutput>false</verboseOutput>
+        <loadFilesFromCfg>false</loadFilesFromCfg>
+    </program>
+    <files>
+        <inputSaftFilePath>src/Files/saft.xml</inputSaftFilePath>
+        <outputReportFilePath>src/Files/</outputReportFilePath>
+        <outputReportFileName>Entities_Report.txt</outputReportFileName>
+    </files>
+    <database>
+        <url>DataBaseURL</url>
+        <clientCode>LEL</clientCode>
+        <year>2026</year>
+        <username>DataBaseAccessUsername</username>
+        <!-- Leave empty: the tool asks for the password and saves it here encrypted -->
+        <password></password>
+    </database>
+</root>

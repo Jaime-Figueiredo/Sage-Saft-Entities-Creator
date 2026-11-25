@@ -29,7 +29,7 @@ Arguments from the user (may be empty): $ARGUMENTS
 - One commit = one logical change. If the staged changes mix unrelated work, suggest splitting them.
 - **Client data and secrets check.** Block the commit and ask the user to unstage if any of these is staged:
   - anything under `src/Files/` other than `Run.bat` (real SAF-T files, exports, reports);
-  - `config.xml` from `%APPDATA%\EntitiesCreator`, `.idea/dataSources*`, `.idea/workspace.xml`;
+  - `config.xml` from `%APPDATA%\Sage-Saft-Entities-Creator`, `.idea/dataSources*`, `.idea/workspace.xml`;
   - `*.jar`, `target/`, `out/`, `dependency-reduced-pom.xml`;
   - diff content with real passwords, connection strings with credentials, real database names
     (`<CODE><YEAR>ACtb`), or real client NIFs/names. Placeholders like `DataBaseAccessPassword` are fine.

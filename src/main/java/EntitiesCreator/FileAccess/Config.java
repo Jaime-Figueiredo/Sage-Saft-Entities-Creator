@@ -1,10 +1,15 @@
 package EntitiesCreator.FileAccess;
 
 import EntitiesCreator.Classes.OpResult;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.StringJoiner;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -16,27 +21,8 @@ import org.xml.sax.SAXException;
 
 public class Config {
 
-    private static final String exampleConfig = "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n"
-            + "<root>\n"
-            + "    <program>\n"
-            + "        <correctEntitiesCapitalization>true</correctEntitiesCapitalization>\n"
-            + "        <verboseOutput>false</verboseOutput>\n"
-            + "        <loadFilesFromCfg>false</loadFilesFromCfg>\n"
-            + "    </program>\n"
-            + "    <files>\n"
-            + "        <inputSaftFilePath>src/Files/saft.xml</inputSaftFilePath>\n"
-            + "        <outputReportFilePath>src/Files/</outputReportFilePath>\n"
-            + "        <outputReportFileName>Entities_report.txt</outputReportFileName>\n"
-            + "    </files>\n"
-            + "    <database>\n"
-            + "        <url>DataBaseURL</url>\n"
-            + "        <clientCode>LEL</clientCode>\n"
-            + "        <year>2026</year>\n"
-            + "        <username>DataBaseAccessUsername</username>\n"
-            + "        <!-- Leave empty: the tool asks for the password and saves it here encrypted -->\n"
-            + "        <password></password>\n"
-            + "    </database>\n"
-            + "</root>";
+    /** The sample config.xml written on the first run, packaged in the jar (src/main/resources). */
+    static final String EXAMPLE_CONFIG_RESOURCE = "/config-example.xml";
 
     //Program Configurations
     private boolean correctEntitiesCapitalization;
@@ -234,11 +220,7 @@ public class Config {
         File file = new File(configPath + "\\config.xml");
         if (!file.exists()) {
             try {
-                FileWriter fw = new FileWriter(file.getAbsoluteFile());
-                BufferedWriter bw = new BufferedWriter(fw);
-                bw.write(Config.exampleConfig);
-                bw.close();
-                
+                writeExampleConfig(file.toPath());
                 configResult = new OpResult<>(OpResult.Type.CONFIG_CREATED);
                 return configResult;
             } catch (IOException e) {
@@ -342,21 +324,44 @@ public class Config {
         return node.getTextContent().strip();
     }
 
+    /** Folder under %APPDATA% that holds config.xml, named after the project. */
+    public static final String CONFIG_FOLDER = "Sage-Saft-Entities-Creator";
+
+    /** Copies the sample config.xml from the jar to target. */
+    static void writeExampleConfig(Path target) throws IOException {
+        try (InputStream in = Config.class.getResourceAsStream(EXAMPLE_CONFIG_RESOURCE)) {
+            if (in == null) {
+                throw new IOException("Example config " + EXAMPLE_CONFIG_RESOURCE + " not found in the jar.");
+            }
+            Files.copy(in, target);
+        }
+    }
+
+    /**
+     * Lists every setting by reflection, so a new field shows up without changing this method.
+     * Fields whose name contains "password" are masked (S2); the derived database name is added.
+     */
     @Override
     public String toString() {
-        return "Config{" +
-                "\ncorrectEntitiesCapitalization=" + correctEntitiesCapitalization +
-                ",\n verboseOutput=" + verboseOutput +
-                ",\n loadFilesFromCfg=" + loadFilesFromCfg +
-                ",\n inputSaftFilePath='" + inputSaftFilePath + '\'' +
-                ",\n outputReportFilePath='" + outputReportFilePath + '\'' +
-                ",\n outputReportFileName='" + outputReportFileName + '\'' +
-                ",\n dbUrl='" + dbUrl + '\'' +
-                ",\n clientCode='" + clientCode + '\'' +
-                ",\n year='" + year + '\'' +
-                ",\n dbName='" + getDbName() + '\'' +
-                ",\n dbUsername='" + dbUsername + '\'' +
-                ",\n dbPassword='" + (dbPassword == null || dbPassword.isEmpty() ? "" : "********") + '\'' + // S2
-                '}';
+        StringJoiner out = new StringJoiner(",\n ", "Config{\n ", "\n}");
+        for (Field field : Config.class.getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers())) {
+                continue;
+            }
+            Object value;
+            try {
+                value = field.get(this);
+            } catch (IllegalAccessException e) {
+                value = "?";
+            }
+            if (field.getName().toLowerCase(Locale.ROOT).contains("password") && value instanceof String s) {
+                value = s.isEmpty() ? "" : "********";
+            }
+            out.add(field.getName() + "=" + (value instanceof String ? "'" + value + "'" : value));
+            if (field.getName().equals("year")) {
+                out.add("dbName='" + getDbName() + "'");
+            }
+        }
+        return out.toString();
     }
 }

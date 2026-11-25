@@ -19,9 +19,10 @@ src/main/java/EntitiesCreator/
   Classes/             Account (chart-of-accounts tree), EntityClass, OpResult
   DataBaseAccess/      SqlController (JDBC), EntitiesInteraction (Terce + Conta), AccountsInteraction (Conta),
                        DatabaseCheck (startup schema/validity check)
-  FileAccess/          Config (%APPDATA%\EntitiesCreator\config.xml, singleton), LogFile, PasswordProtection (DPAPI)
+  FileAccess/          Config (%APPDATA%\Sage-Saft-Entities-Creator\config.xml, singleton), LogFile, PasswordProtection (DPAPI)
   Processing/          EntitiesProcessing, AccountsProcessing, Reporting
 src/main/resources/    sage-schema.sql: SSMS CREATE TABLE export of Terce/Conta (no USE line), packaged in the jar
+                       config-example.xml: sample config.xml written on the first run
 src/test/java/         JUnit 5 unit tests (no database access)
 src/Files/             LOCAL DATA ONLY (real SAF-T files, exports, reports). Only Run.bat is tracked.
 ```
@@ -48,7 +49,7 @@ Java 21+ (compiled with `release` 21; the PC has JDK 25). Maven is not on PATH; 
 
 - Never commit, print or send real client data: SAF-T files, entity/account exports, reports (`src/Files/**`
   except `Run.bat`), or database names/contents.
-- Never read or commit `%APPDATA%\EntitiesCreator\config.xml` (it holds the DB password) or `.idea/dataSources*`.
+- Never read or commit `%APPDATA%\Sage-Saft-Entities-Creator\config.xml` (it holds the DB password) or `.idea/dataSources*`.
 - Use generic examples in docs and code (client code `LEL`, NIFs like `123456789`).
 
 ## Git workflow

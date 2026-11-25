@@ -40,9 +40,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        String configFilePath
-                = System.getenv("APPDATA")
-                + "\\EntitiesCreator";
+        String configFilePath = Path.of(System.getenv("APPDATA"), Config.CONFIG_FOLDER).toString();
 
         //Open the Config File and read the data
         OpResult<Config> readConfig = Config.readConfig(configFilePath);

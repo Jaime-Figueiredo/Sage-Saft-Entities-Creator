@@ -42,7 +42,7 @@ Cada PC precisa de:
 
 - **Java 21** ou superior, disponível na linha de comandos (`java -version` numa Linha de Comandos mostra a versão);
 - uma pasta com **`EntitiesCreator.jar`** e **`Run.bat`**;
-- o ficheiro de configuração **`%APPDATA%\EntitiesCreator\config.xml`**.
+- o ficheiro de configuração **`%APPDATA%\Sage-Saft-Entities-Creator\config.xml`**.
 
 Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferramenta cria um ficheiro de exemplo, mostra uma mensagem a avisar e termina. Peça à equipa de IT/desenvolvimento para o preencher, ou preencha-o com estes valores:
 
@@ -62,7 +62,7 @@ Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferra
 
 Um `config.xml` mais antigo pode ainda ter `getDataViaSQL`, `insertViaSQL` e outros parâmetros de ficheiros. Já não são usados e podem ficar ou ser apagados.
 
-> Para abrir a pasta, carregue em `Win + R`, escreva `%APPDATA%\EntitiesCreator` e carregue em Enter. Edite o `config.xml` com o Bloco de Notas.
+> Para abrir a pasta, carregue em `Win + R`, escreva `%APPDATA%\Sage-Saft-Entities-Creator` e carregue em Enter. Edite o `config.xml` com o Bloco de Notas.
 
 ---
 
@@ -84,7 +84,7 @@ Um `config.xml` mais antigo pode ainda ter `getDataViaSQL`, `insertViaSQL` e out
 
 1. **Obtenha o ficheiro SAF-T** do cliente e do período, e guarde-o numa pasta, p. ex. `…\LEL\2026\SAFT\`. O relatório fica gravado nessa mesma pasta.
 
-2. **Aponte a ferramenta para a base de dados certa.** Abra `%APPDATA%\EntitiesCreator\config.xml` e, dentro de `<database>`, altere o `<clientCode>` para **este cliente** e o `<year>` para **este ano**. Grave o ficheiro.
+2. **Aponte a ferramenta para a base de dados certa.** Abra `%APPDATA%\Sage-Saft-Entities-Creator\config.xml` e, dentro de `<database>`, altere o `<clientCode>` para **este cliente** e o `<year>` para **este ano**. Grave o ficheiro.
    > ⚠️ Este é o passo mais importante. Com a base de dados errada, os clientes são criados na contabilidade de outro cliente ou de outro ano.
 
 3. **Faça uma cópia de segurança da empresa no Sage for Accountants.** A ferramenta grava diretamente na base de dados e não há "anular". Uma execução real pergunta se a fez e não começa se responder que não.

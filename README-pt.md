@@ -108,9 +108,9 @@ Gera um jar autónomo (com as dependências incluídas): `target/EntitiesCreator
 
 ## 5. Configuração
 
-O ficheiro de configuração é `%APPDATA%\EntitiesCreator\config.xml`.
+O ficheiro de configuração é `%APPDATA%\Sage-Saft-Entities-Creator\config.xml`.
 
-Na **primeira execução**, se o ficheiro não existir, o programa cria um ficheiro de exemplo e termina. Edite-o e execute o programa outra vez.
+Na **primeira execução**, se o ficheiro não existir, o programa cria um ficheiro de exemplo (uma cópia do `config-example.xml`, incluído no jar) e termina. Edite-o e execute o programa outra vez.
 
 ```xml
 <?xml version="1.1" encoding="UTF-8"?>
@@ -123,7 +123,7 @@ Na **primeira execução**, se o ficheiro não existir, o programa cria um fiche
     <files>
         <inputSaftFilePath>src/Files/saft.xml</inputSaftFilePath>
         <outputReportFilePath>src/Files/</outputReportFilePath>
-        <outputReportFileName>Entities_report.txt</outputReportFileName>
+        <outputReportFileName>Entities_Report.txt</outputReportFileName>
     </files>
     <database>
         <url>DataBaseURL</url>
@@ -335,6 +335,7 @@ src/main/java/EntitiesCreator/
     ├── AccountsProcessing.java       # Plano de contas, grupos por letra, atribuição de números
     └── Reporting.java                # Relatórios (execução real e teste), nome do relatório, resumo na consola
 src/main/resources/
+├── config-example.xml                # config.xml de exemplo criado na primeira execução (incluído no jar)
 └── sage-schema.sql                   # Exportação CREATE TABLE de Terce/Conta feita no SSMS, sem linha USE (incluída no jar)
 src/test/java/EntitiesCreator/        # Testes unitários (JUnit 5)
 ```
