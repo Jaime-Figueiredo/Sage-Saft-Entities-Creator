@@ -1,4 +1,4 @@
-# EntitiesCreator: Guia rápido
+# Sage-Saft-Entities-Creator: Guia rápido
 
 > English: [QUICKSTART.md](QUICKSTART.md) · Procedimento completo: [RUNBOOK-pt.md](../RUNBOOK-pt.md) · Mensagens: [ERRORS-pt.md](ERRORS-pt.md)
 
@@ -9,7 +9,7 @@ Uma página para ter junto ao PC. A ferramenta cria os clientes que faltam numa 
 ## Uma vez por PC
 
 1. Java 21 ou superior instalado (`java -version` numa Linha de Comandos).
-2. Uma pasta com o `EntitiesCreator.jar` e o `Run.bat`.
+2. Uma pasta com o `Sage-Saft-Entities-Creator.jar` e o `Run.bat`.
 3. Duplo clique no `Run.bat`. Cria o `%APPDATA%\Sage-Saft-Entities-Creator\config.xml` e para.
 4. Preencha o `config.xml` (Bloco de Notas): `url` e `username` dados pelo IT, `loadFilesFromCfg` = `false`, `<password>` **em branco**.
 5. Duplo clique no `Run.bat` outra vez e escreva a password da base de dados duas vezes. Fica guardada encriptada e a ferramenta fecha.

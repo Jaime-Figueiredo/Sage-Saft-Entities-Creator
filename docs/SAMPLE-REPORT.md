@@ -1,4 +1,4 @@
-# EntitiesCreator: Reading the report
+# Sage-Saft-Entities-Creator: Reading the report
 
 > Português: [SAMPLE-REPORT-pt.md](SAMPLE-REPORT-pt.md) · Procedure: [RUNBOOK.md](../RUNBOOK.md) · Section reference: [README §7](../README.md#7-output)
 

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How EntitiesCreator Works</title>
+<title>Como Funciona o Sage-Saft-Entities-Creator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
@@ -61,7 +61,7 @@ section { display: grid; gap: 18px; }
 .lede { font-size: 1.12rem; color: var(--muted); }
 
 /* language toggle */
-[data-lang="en"] [data-l="pt"], [data-lang="pt"] [data-l="en"] { display: none !important; }
+[data-lang="pt"] [data-l="pt"], [data-lang="pt"] [data-l="en"] { display: none !important; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
 .seg button {
@@ -178,7 +178,7 @@ footer { color: var(--muted); font-size: 0.88rem; display: grid; gap: 6px; borde
 </style>
 </head>
 <body>
-<div class="wrap" id="app" data-lang="en">
+<div class="wrap" id="app" data-lang="pt">
 
   <div class="top">
     <span class="eyebrow">Sage for Accountants · SAF-T (PT)</span>
@@ -186,68 +186,68 @@ footer { color: var(--muted); font-size: 0.88rem; display: grid; gap: 6px; borde
 
   <header class="hero">
     <h1>
-      Create the clients first. Then import the SAF-T.
       
+      Primeiro criar os clientes. Depois importar o SAF-T.
     </h1>
     <p class="lede">
-      EntitiesCreator reads the customers in a SAF-T file and creates the ones missing from a Sage for Accountants company, each with its own client account under <code>21111</code>, so the import posts every invoice to the right account.
       
+      O Sage-Saft-Entities-Creator lê os clientes de um ficheiro SAF-T e cria os que faltam numa empresa do Sage for Accountants, cada um com a sua conta de cliente abaixo de <code>21111</code>, para que a importação lance cada fatura na conta certa.
     </p>
     <div class="contrast">
       <div class="pane bad">
-        <h3>Import without the tool</h3>
+        <h3>Importar sem a ferramenta</h3>
         <div class="ledger">
           <div><span>211111001 Alves &amp; Irmão</span><span>FT 1</span></div>
-          <div class="hot">Generic client account<span>FT 2–9</span></div>
+          <div class="hot">Conta genérica de clientes<span>FT 2–9</span></div>
         </div>
-        <p>New customers have no account, so their invoices pile up in the generic one and are fixed by hand, one by one.</p>
+        <p>Os clientes novos não têm conta, por isso as faturas acumulam-se na conta genérica e são corrigidas à mão, uma a uma.</p>
       </div>
       <div class="pane good">
-        <h3>Import after the tool</h3>
+        <h3>Importar depois da ferramenta</h3>
         <div class="ledger">
           <div><span>211111001 Alves &amp; Irmão</span><span>FT 1</span></div>
           <div class="ok"><span>211111003 Alfa Comércio</span><span>FT 2–5</span></div>
           <div class="ok"><span>211112001 Bruno Costa</span><span>FT 6–9</span></div>
         </div>
-        <p>Every customer already has its account, so every invoice lands where it belongs.</p>
+        <p>Cada cliente já tem a sua conta, por isso cada fatura fica onde deve.</p>
       </div>
     </div>
   </header>
 
   <section aria-labelledby="h-run">
-    <span class="eyebrow">One import, in order</span>
-    <h2 id="h-run">What happens on a run</h2>
+    <span class="eyebrow">Uma importação, por ordem</span>
+    <h2 id="h-run">O que acontece numa execução</h2>
     <ol class="steps">
-      <li class="you"><div><span class="who">You</span><strong>Set the client and year, back up the company</strong><p><code>&lt;clientCode&gt;</code> + <code>&lt;year&gt;</code> in <code>config.xml</code> pick the database, e.g. <code>LEL2026ACtb</code>.</p></div></li>
-      <li><div><span class="who">Tool · reads only</span><strong>Checks the database</strong><p>Connection, the <code>Terce</code> and <code>Conta</code> columns it uses, account <code>21111</code>. Anything wrong: it stops.</p></div></li>
-      <li class="you"><div><span class="who">You</span><strong>Confirm client, year, dry run, backup</strong><p>The dry run is the default answer: nothing is written.</p></div></li>
-      <li><div><span class="who">Tool</span><strong>Classifies every SAF-T customer</strong><p>New or existing, has a client account or not, valid Portuguese NIF or not.</p></div></li>
-      <li><div><span class="who">Tool</span><strong>Numbers the accounts</strong><p>First letter of the name → group <code>Clientes X</code> → last account + 1.</p></div></li>
-      <li><div><span class="who">Tool · real run only</span><strong>Writes, one transaction per client</strong><p>Entity in <code>Terce</code> and account in <code>Conta</code> together, or neither.</p></div></li>
-      <li><div><span class="who">Tool</span><strong>Writes the report and a log</strong><p>Next to the SAF-T file. Earlier reports are never overwritten.</p></div></li>
-      <li class="you"><div><span class="who">You</span><strong>Create the manual clients, then import the SAF-T</strong><p>Last: check that the generic client account got no new invoices.</p></div></li>
+      <li class="you"><div><span class="who">Você</span><strong>Definir cliente e ano, fazer a cópia de segurança</strong><p><code>&lt;clientCode&gt;</code> + <code>&lt;year&gt;</code> no <code>config.xml</code> escolhem a base de dados, ex.: <code>LEL2026ACtb</code>.</p></div></li>
+      <li><div><span class="who">Ferramenta · só lê</span><strong>Verifica a base de dados</strong><p>Ligação, as colunas de <code>Terce</code> e <code>Conta</code> que usa, a conta <code>21111</code>. Algo errado: para.</p></div></li>
+      <li class="you"><div><span class="who">Você</span><strong>Confirmar cliente, ano, teste, cópia de segurança</strong><p>O teste (dry run) é a resposta por omissão: nada é gravado.</p></div></li>
+      <li><div><span class="who">Ferramenta</span><strong>Classifica cada cliente do SAF-T</strong><p>Novo ou existente, com ou sem conta de cliente, NIF português válido ou não.</p></div></li>
+      <li><div><span class="who">Ferramenta</span><strong>Numera as contas</strong><p>Primeira letra do nome → grupo <code>Clientes X</code> → última conta + 1.</p></div></li>
+      <li><div><span class="who">Ferramenta · só na execução real</span><strong>Grava, uma transação por cliente</strong><p>Entidade em <code>Terce</code> e conta em <code>Conta</code> juntas, ou nenhuma.</p></div></li>
+      <li><div><span class="who">Ferramenta</span><strong>Escreve o relatório e um log</strong><p>Junto ao ficheiro SAF-T. Os relatórios anteriores nunca são substituídos.</p></div></li>
+      <li class="you"><div><span class="who">Você</span><strong>Criar os clientes manuais, depois importar o SAF-T</strong><p>No fim: confirmar que a conta genérica de clientes não recebeu faturas novas.</p></div></li>
     </ol>
   </section>
 
   <section aria-labelledby="h-trace">
-    <span class="eyebrow">Try it</span>
-    <h2 id="h-trace">Follow one customer through the decision</h2>
-    <p>Pick a customer from the example company (made-up names and NIFs) to see the questions the tool asks and where the customer ends up.</p>
+    <span class="eyebrow">Experimente</span>
+    <h2 id="h-trace">Siga um cliente pela decisão</h2>
+    <p>Escolha um cliente da empresa de exemplo (nomes e NIFs fictícios) para ver as perguntas que a ferramenta faz e onde o cliente vai parar.</p>
     <div class="tracer">
       <div class="picker" id="picker" role="group" aria-label="Customers"></div>
       <div class="trace" id="trace" aria-live="polite"></div>
     </div>
     <div class="legend">
-      <span><i class="dot" style="background: var(--accent)"></i>Created automatically</span>
-      <span><i class="dot" style="background: var(--manual)"></i>Listed for you to create by hand</span>
-      <span><i class="dot" style="background: var(--skip)"></i>Nothing to do</span>
+      <span><i class="dot" style="background: var(--accent)"></i>Criado automaticamente</span>
+      <span><i class="dot" style="background: var(--manual)"></i>Listado para criar à mão</span>
+      <span><i class="dot" style="background: var(--skip)"></i>Nada a fazer</span>
     </div>
   </section>
 
   <section aria-labelledby="h-num">
-    <span class="eyebrow">Chart of accounts</span>
-    <h2 id="h-num">How the account number is chosen</h2>
-    <p>Under <code>21111</code> there is one group per letter, named <code>Clientes X</code>. A client account is the group number plus three digits, <code>001</code> to <code>999</code>. Here is the example company before and after the run.</p>
+    <span class="eyebrow">Plano de contas</span>
+    <h2 id="h-num">Como é escolhido o número de conta</h2>
+    <p>Abaixo de <code>21111</code> há um grupo por letra, chamado <code>Clientes X</code>. Uma conta de cliente é o número do grupo mais três dígitos, de <code>001</code> a <code>999</code>. Eis a empresa de exemplo antes e depois da execução.</p>
     <div class="groups">
       <article class="group">
         <header><h3>Clientes A</h3><span class="mono">211111</span></header>
@@ -257,76 +257,76 @@ footer { color: var(--muted); font-size: 0.88rem; display: grid; gap: 6px; borde
           <li class="new"><span>211111003</span><span>Alfa Comércio, Lda</span></li>
           <li class="new"><span>211111004</span><span>Atlas Serviços, SA</span></li>
         </ol>
-        <p class="note">Two new A-clients get consecutive numbers, in SAF-T order.</p>
+        <p class="note">Dois clientes novos com A recebem números seguidos, pela ordem do SAF-T.</p>
       </article>
       <article class="group">
-        <header><h3>Clientes B</h3><span class="mono">211112</span><span class="badge empty">was empty</span></header>
+        <header><h3>Clientes B</h3><span class="mono">211112</span><span class="badge empty">estava vazio</span></header>
         <ol>
           <li class="new"><span>211112001</span><span>Bruno Costa</span></li>
           <li class="upd"><span>211112002</span><span>Beta Transportes, Lda</span></li>
         </ol>
-        <p class="note">An empty group starts at <code>001</code>. New clients are numbered first, then existing suppliers that only need a client account (outlined).</p>
+        <p class="note">Um grupo vazio começa em <code>001</code>. Primeiro são numerados os clientes novos, depois os fornecedores existentes que só precisam de conta de cliente (com contorno).</p>
       </article>
       <article class="group">
-        <header><h3>Clientes C</h3><span class="mono">211113</span><span class="badge full">full</span></header>
+        <header><h3>Clientes C</h3><span class="mono">211113</span><span class="badge full">cheio</span></header>
         <ol>
           <li><span>211113998</span><span>…</span></li>
           <li><span>211113999</span><span>…</span></li>
           <li class="full"><span>—</span><span>Cunha &amp; Filhos → manual</span></li>
         </ol>
-        <p class="note">After <code>…999</code> there is no room: the client is listed for you, never placed in the next letter's group.</p>
+        <p class="note">Depois de <code>…999</code> não há espaço: o cliente fica listado para si, nunca é colocado no grupo da letra seguinte.</p>
       </article>
     </div>
     <ul class="rules">
-      <li>A group named anything other than <code>Clientes X</code> (e.g. <code>Clientes Diversos</code>) is not used, and is listed in the report.</li>
-      <li>A name starting with a digit or an accented letter (<code>4Ever</code>, <code>Óscar</code>) has no group, so it goes to the manual list.</li>
-      <li>The dry run shows these exact numbers before anything is written. Check them against Sage.</li>
+      <li>Um grupo com outro nome que não <code>Clientes X</code> (ex.: <code>Clientes Diversos</code>) não é usado e fica listado no relatório.</li>
+      <li>Um nome começado por um dígito ou uma letra acentuada (<code>4Ever</code>, <code>Óscar</code>) não tem grupo, por isso vai para a lista manual.</li>
+      <li>O teste mostra estes números exatos antes de gravar o que quer que seja. Confirme-os no Sage.</li>
     </ul>
   </section>
 
   <section aria-labelledby="h-safe">
-    <span class="eyebrow">Before anything is written</span>
-    <h2 id="h-safe">Five gates between you and the database</h2>
+    <span class="eyebrow">Antes de gravar o que quer que seja</span>
+    <h2 id="h-safe">Cinco barreiras entre si e a base de dados</h2>
     <div class="rail">
-      <div><span class="when">config.xml</span><span>The database name is built from the client code and year, both checked for format.</span><span class="risk">B1</span></div>
-      <div><span class="when">connection</span><span>The tables and columns the tool writes must match the expected Sage structure; <code>21111</code> must exist.</span><span class="risk">O3</span></div>
-      <div><span class="when">question 1</span><span>You confirm the client, year and database. A year that isn't the current one gets a warning.</span><span class="risk">B1</span></div>
-      <div><span class="when">question 2</span><span>Dry run or real run. Pressing Enter means dry run.</span><span class="risk">B2</span></div>
-      <div class="gate"><span class="when">question 3</span><span>Real run only: was a Sage backup made? Only <code>y</code> goes on.</span><span class="risk">B2</span></div>
+      <div><span class="when">config.xml</span><span>O nome da base de dados é construído com o código de cliente e o ano, ambos validados.</span><span class="risk">B1</span></div>
+      <div><span class="when">ligação</span><span>As tabelas e colunas que a ferramenta grava têm de coincidir com a estrutura esperada do Sage; a <code>21111</code> tem de existir.</span><span class="risk">O3</span></div>
+      <div><span class="when">pergunta 1</span><span>Confirma o cliente, o ano e a base de dados. Um ano que não é o atual dá um aviso.</span><span class="risk">B1</span></div>
+      <div><span class="when">pergunta 2</span><span>Teste ou execução real. Carregar em Enter é um teste.</span><span class="risk">B2</span></div>
+      <div class="gate"><span class="when">pergunta 3</span><span>Só na execução real: foi feita a cópia de segurança no Sage? Só <code>y</code> continua.</span><span class="risk">B2</span></div>
     </div>
   </section>
 
   <section aria-labelledby="h-rep">
-    <span class="eyebrow">After the run</span>
-    <h2 id="h-rep">What the report asks of you</h2>
-    <p>Section titles are in English, exactly as in the file. An empty section shows <code>(no data)</code>.</p>
+    <span class="eyebrow">Depois da execução</span>
+    <h2 id="h-rep">O que o relatório lhe pede</h2>
+    <p>Os títulos das secções estão em inglês, tal como no ficheiro. Uma secção vazia mostra <code>(no data)</code>.</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Section</th><th>Means</th><th>You</th></tr></thead>
+        <thead><tr><th>Secção</th><th>Significa</th><th>Você</th></tr></thead>
         <tbody>
-          <tr><td>Entities Created / updated</td><td>Done: client and account written</td><td>Spot-check one or two</td></tr>
-          <tr class="fail"><td>Entities NOT Created / NOT Updated</td><td>The write failed and was rolled back</td><td>Create by hand, send the .log to IT</td></tr>
-          <tr class="act"><td>Entities To Create External Market &amp; Odd Letters</td><td>Foreign or invalid NIF, no letter group, full group</td><td>Create client and account by hand</td></tr>
-          <tr class="act"><td>Entities To Create Client Accounts Manually</td><td>Existing entity that needs an account the tool can't create</td><td>Create the account by hand</td></tr>
-          <tr class="act"><td>SAF-T Customers Skipped</td><td>No NIF or no name in the SAF-T</td><td>Check the SAF-T</td></tr>
-          <tr><td>Account Groups Under 21111 Not Named 'Clientes X'</td><td>Groups that weren't used</td><td>Rename if it is a letter group</td></tr>
+          <tr><td>Entities Created / updated</td><td>Feito: cliente e conta gravados</td><td>Confirmar um ou dois</td></tr>
+          <tr class="fail"><td>Entities NOT Created / NOT Updated</td><td>A gravação falhou e foi anulada</td><td>Criar à mão, enviar o .log ao IT</td></tr>
+          <tr class="act"><td>Entities To Create External Market &amp; Odd Letters</td><td>NIF estrangeiro ou inválido, sem grupo de letra, grupo cheio</td><td>Criar cliente e conta à mão</td></tr>
+          <tr class="act"><td>Entities To Create Client Accounts Manually</td><td>Entidade existente que precisa de uma conta que a ferramenta não cria</td><td>Criar a conta à mão</td></tr>
+          <tr class="act"><td>SAF-T Customers Skipped</td><td>Sem NIF ou sem nome no SAF-T</td><td>Verificar o SAF-T</td></tr>
+          <tr><td>Account Groups Under 21111 Not Named 'Clientes X'</td><td>Grupos que não foram usados</td><td>Mudar o nome se for um grupo de letra</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section aria-labelledby="h-rules">
-    <h2 id="h-rules">The four rules</h2>
+    <h2 id="h-rules">As quatro regras</h2>
     <div class="rule-line">
-      <span>Right client and year</span>
-      <span>Backup first</span>
-      <span>Dry run first</span>
-      <span>SAF-T import last</span>
+      <span>Cliente e ano certos</span>
+      <span>Cópia de segurança primeiro</span>
+      <span>Teste primeiro</span>
+      <span>Importação do SAF-T no fim</span>
     </div>
   </section>
 
   <footer>
-    <p>All names, NIFs and account numbers on this page are made up. The full procedure, every message and the code architecture are in the project's docs: <code>RUNBOOK.md</code>, <code>docs/QUICKSTART.md</code>, <code>docs/SAMPLE-REPORT.md</code>, <code>docs/ERRORS.md</code>, <code>docs/ARCHITECTURE.md</code>.</p>
+    <p>Todos os nomes, NIFs e números de conta desta página são fictícios. O procedimento completo, todas as mensagens e a arquitetura do código estão na documentação do projeto: <code>RUNBOOK-pt.md</code>, <code>docs/QUICKSTART-pt.md</code>, <code>docs/SAMPLE-REPORT-pt.md</code>, <code>docs/ERRORS-pt.md</code>, <code>docs/ARCHITECTURE-pt.md</code>.</p>
   </footer>
 </div>
 
@@ -438,7 +438,7 @@ footer { color: var(--muted); font-size: 0.88rem; display: grid; gap: 6px; borde
   });
 
   renderPicker();
-  setLang('en');
+  setLang('pt');
 })();
 </script>
 </body>

@@ -1,3 +1,3 @@
-java -jar EntitiesCreator.jar
+java -jar Sage-Saft-Entities-Creator.jar
 
 pause

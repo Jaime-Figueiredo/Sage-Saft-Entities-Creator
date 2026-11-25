@@ -1,4 +1,4 @@
-# EntitiesCreator: Como ler o relatório
+# Sage-Saft-Entities-Creator: Como ler o relatório
 
 > English: [SAMPLE-REPORT.md](SAMPLE-REPORT.md) · Procedimento: [RUNBOOK-pt.md](../RUNBOOK-pt.md) · Referência das secções: [README §7](../README-pt.md#7-resultados)
 

@@ -1,4 +1,4 @@
-# EntitiesCreator: Architecture
+# Sage-Saft-Entities-Creator: Architecture
 
 > Português: [ARCHITECTURE-pt.md](ARCHITECTURE-pt.md) · Overview and configuration: [README.md](../README.md) · Code reference: Javadoc (see [Code reference](#9-code-reference-javadoc))
 
@@ -8,7 +8,7 @@ This document is for developers. It explains how the code is organised, how one 
 
 ## 1. Shape of the program
 
-EntitiesCreator is a single-run command-line program: it starts, processes **one SAF-T file** against **one company database**, writes a report and exits. There is no server, no UI beyond a file chooser and console questions, and no state kept between runs (apart from `config.xml`).
+Sage-Saft-Entities-Creator is a single-run command-line program: it starts, processes **one SAF-T file** against **one company database**, writes a report and exits. There is no server, no UI beyond a file chooser and console questions, and no state kept between runs (apart from `config.xml`).
 
 | Package | Responsibility | Classes |
 |---|---|---|

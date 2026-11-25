@@ -1,8 +1,8 @@
-# EntitiesCreator: Manual de Operação
+# Sage-Saft-Entities-Creator: Manual de Operação
 
 > English: [RUNBOOK.md](RUNBOOK.md) · Documentação técnica: [README-pt.md](README-pt.md) · Versão numa página: [QUICKSTART-pt.md](docs/QUICKSTART-pt.md) · Relatório explicado: [SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md) · Todas as mensagens: [ERRORS-pt.md](docs/ERRORS-pt.md)
 
-Este manual é para quem **executa** o EntitiesCreator antes de importar um SAF-T no Sage for Accountants. As partes 1–4 são instruções passo a passo em linguagem simples. A parte 5 é a resolução de problemas técnicos, para a equipa de IT/desenvolvimento.
+Este manual é para quem **executa** o Sage-Saft-Entities-Creator antes de importar um SAF-T no Sage for Accountants. As partes 1–4 são instruções passo a passo em linguagem simples. A parte 5 é a resolução de problemas técnicos, para a equipa de IT/desenvolvimento.
 
 ---
 
@@ -20,7 +20,7 @@ O Sage tem **uma base de dados por cliente e por ano**. O código do cliente (p.
 
 ## 2. A solução
 
-**Criar primeiro os clientes em falta e só depois importar o SAF-T.** O EntitiesCreator faz a primeira parte:
+**Criar primeiro os clientes em falta e só depois importar o SAF-T.** O Sage-Saft-Entities-Creator faz a primeira parte:
 
 | O cliente do SAF-T… | O que a ferramenta faz |
 |---|---|
@@ -41,7 +41,7 @@ Cada conta de cliente é criada no grupo da primeira letra do nome do cliente (p
 Cada PC precisa de:
 
 - **Java 21** ou superior, disponível na linha de comandos (`java -version` numa Linha de Comandos mostra a versão);
-- uma pasta com **`EntitiesCreator.jar`** e **`Run.bat`**;
+- uma pasta com **`Sage-Saft-Entities-Creator.jar`** e **`Run.bat`**;
 - o ficheiro de configuração **`%APPDATA%\Sage-Saft-Entities-Creator\config.xml`**.
 
 Se o `config.xml` não existir, faça duplo clique no `Run.bat` uma vez. A ferramenta cria um ficheiro de exemplo, mostra uma mensagem a avisar e termina. Peça à equipa de IT/desenvolvimento para o preencher, ou preencha-o com estes valores:
@@ -202,10 +202,10 @@ Para compilar e instalar uma nova versão (corre também os testes unitários):
 mvn package
 ```
 
-Copie `target\EntitiesCreator-<versão>.jar` (a versão do `pom.xml`, p. ex. `EntitiesCreator-1.0.0.jar`) para a pasta dos utilizadores com o nome `EntitiesCreator.jar`. O `Run.bat` contém:
+Copie `target\Sage-Saft-Entities-Creator-<versão>.jar` (a versão do `pom.xml`, p. ex. `Sage-Saft-Entities-Creator-1.0.0.jar`) para a pasta dos utilizadores com o nome `Sage-Saft-Entities-Creator.jar`. O `Run.bat` contém:
 
 ```bat
-java -jar EntitiesCreator.jar
+java -jar Sage-Saft-Entities-Creator.jar
 pause
 ```
 

@@ -49,7 +49,7 @@
       "Read(src/Files/*/**)",
       "Read(.idea/dataSources*)",
       "Read(.idea/dataSources/**)",
-      "Read(~/AppData/Roaming/EntitiesCreator/**)",
+      "Read(~/AppData/Roaming/Sage-Saft-Entities-Creator/**)",
       "Read(**/*.pem)",
       "Read(**/*.key)",
       "Read(**/*.pfx)",

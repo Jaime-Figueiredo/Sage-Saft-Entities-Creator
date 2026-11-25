@@ -1,8 +1,8 @@
-# EntitiesCreator
+# Sage-Saft-Entities-Creator
 
 > English: [README.md](README.md) · Procedimento passo a passo para utilizadores: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Toda a documentação: [secção 10](#10-documentação)
 
-O EntitiesCreator prepara uma base de dados do **Sage for Accountants** para a importação de um ficheiro SAF-T. Lê os clientes do ficheiro SAF-T (PT), identifica os que ainda não estão criados como clientes na base de dados da contabilidade e cria-os, cada um com a sua conta de cliente no sítio certo do plano de contas. Depois disso, o SAF-T pode ser importado e cada fatura é lançada na conta do cliente correto.
+O Sage-Saft-Entities-Creator prepara uma base de dados do **Sage for Accountants** para a importação de um ficheiro SAF-T. Lê os clientes do ficheiro SAF-T (PT), identifica os que ainda não estão criados como clientes na base de dados da contabilidade e cria-os, cada um com a sua conta de cliente no sítio certo do plano de contas. Depois disso, o SAF-T pode ser importado e cada fatura é lançada na conta do cliente correto.
 
 ---
 
@@ -20,7 +20,7 @@ O Sage for Accountants tem **uma base de dados por cliente, por aplicação e po
 
 ## 2. A solução proposta
 
-Criar os clientes em falta **antes** de importar o SAF-T. O EntitiesCreator automatiza esse passo:
+Criar os clientes em falta **antes** de importar o SAF-T. O Sage-Saft-Entities-Creator automatiza esse passo:
 
 1. **Lê o ficheiro SAF-T** e recolhe todos os `Customer` (NIF e nome).
 2. **Carrega as entidades existentes** (tabela `Terce`) e as **contas de cliente** (`21…` na tabela `Conta`) diretamente da base de dados.
@@ -104,7 +104,7 @@ Não acrescente `clean`: a pasta do projeto é sincronizada pelo OneDrive, que b
 
 O `mvn package` corre também os testes unitários (`src/test/java`); a compilação falha se algum falhar.
 
-Gera um jar autónomo (com as dependências incluídas): `target/EntitiesCreator-<versão>.jar`, em que `<versão>` é a `<version>` do `pom.xml` (p. ex. `EntitiesCreator-1.0.0.jar`).
+Gera um jar autónomo (com as dependências incluídas): `target/Sage-Saft-Entities-Creator-<versão>.jar`, em que `<versão>` é a `<version>` do `pom.xml` (p. ex. `Sage-Saft-Entities-Creator-1.0.0.jar`).
 
 Para gerar a documentação do código (Javadoc em HTML, em `target\reports\apidocs\index.html`):
 
@@ -183,7 +183,7 @@ Os parâmetros de versões anteriores (`getDataViaSQL`, `insertViaSQL`, `inputEn
 3. Execute:
 
    ```powershell
-   java -jar target\EntitiesCreator-<versão>.jar
+   java -jar target\Sage-Saft-Entities-Creator-<versão>.jar
    ```
 
 4. Se `loadFilesFromCfg=false`, escolha o ficheiro SAF-T na janela de seleção.
@@ -365,7 +365,7 @@ Cada pacote tem um `package-info.java` com a sua descrição Javadoc.
 | [RUNBOOK-pt.md](RUNBOOK-pt.md) | operadores, IT | Procedimento completo para cada importação de SAF-T, resolução de problemas |
 | [docs/QUICKSTART-pt.md](docs/QUICKSTART-pt.md) | operadores | Uma página para imprimir: configuração e a lista de verificação de cada importação |
 | [docs/SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md) | operadores | Um relatório de teste e um de execução real explicados linha a linha |
-| [docs/explainer/](docs/explainer/entitiescreator-explainer-pt.html) | operadores, contabilistas | Página explicativa visual (abrir num browser): a execução, o percurso de um cliente na decisão, a numeração, as verificações, o relatório. Um ficheiro HTML por língua (`-en`, `-pt`) |
+| [docs/explainer/](docs/explainer/sage-saft-entities-creator-explainer-pt.html) | operadores, contabilistas | Página explicativa visual (abrir num browser): a execução, o percurso de um cliente na decisão, a numeração, as verificações, o relatório. Um ficheiro HTML por língua (`-en`, `-pt`) |
 | [docs/ERRORS-pt.md](docs/ERRORS-pt.md) | operadores, IT | Todas as mensagens da consola e linhas do relatório: significado, o que fazer, quem |
 | [docs/ARCHITECTURE-pt.md](docs/ARCHITECTURE-pt.md) | programadores | Pacotes, fluxo da execução, classificação, numeração, gravações, testes, regras para alterações |
 | Javadoc (`scripts\build-javadoc.ps1`) | programadores | Todas as classes e métodos (em inglês) |
