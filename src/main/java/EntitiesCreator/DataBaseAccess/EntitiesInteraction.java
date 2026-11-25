@@ -8,8 +8,12 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class EntitiesInteraction {
+
+    private static final Logger logger = Logger.getLogger(EntitiesInteraction.class.getName());
 
     private static final String queryAllEntities = "SELECT * FROM Terce";
 
@@ -81,7 +85,7 @@ public class EntitiesInteraction {
             connection.commit();
             return new OpResult<>(OpResult.Type.SUCCESS,entityClass);
         }catch (SQLException e){
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Insert failed, rolled back: " + entityClass, e);
             connection.rollback();
             return new OpResult<>(OpResult.Type.SQL_ERROR, entityClass);
         }finally {
@@ -99,6 +103,9 @@ public class EntitiesInteraction {
     }
 
     public static OpResult<EntityClass> updateClientAccountEntity(EntityClass entityClass) throws SQLException {
+
+        entityClass.trimName(); //Trim entity name to 50 char (it becomes the Conta description)
+
         Connection connection = SqlController.GetConnection();
         PreparedStatement preparedStatementEntities = null;
         PreparedStatement preparedStatementAccounts = null;
@@ -126,7 +133,7 @@ public class EntitiesInteraction {
 
             return new OpResult<>(OpResult.Type.SUCCESS,entityClass);
         }catch (SQLException e){
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Update failed, rolled back: " + entityClass, e);
             connection.rollback();
             return new OpResult<>(OpResult.Type.SQL_ERROR, entityClass);
         }finally {

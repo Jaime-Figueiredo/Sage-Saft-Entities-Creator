@@ -9,8 +9,8 @@
     <version>1.0.0</version>
 
     <properties>
-        <maven.compiler.source>23</maven.compiler.source>
-        <maven.compiler.target>23</maven.compiler.target>
+        <!-- O2: Java 21 LTS, so the jar runs on any Java 21 or newer -->
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -27,9 +27,27 @@
         <version>13.4.0.jre11</version>
         <scope>compile</scope>
     </dependency>
+    <!-- Windows DPAPI (Crypt32Util) to encrypt the database password in config.xml (S1) -->
+    <dependency>
+        <groupId>net.java.dev.jna</groupId>
+        <artifactId>jna-platform</artifactId>
+        <version>5.14.0</version>
+    </dependency>
+    <!-- T11: unit tests -->
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>5.10.2</version>
+        <scope>test</scope>
+    </dependency>
 </dependencies>
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -48,6 +66,18 @@
                                         <exclude>META-INF/*.SF</exclude>
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                                <!-- The tool only runs on Windows: keep only JNA's Windows native libraries -->
+                                <filter>
+                                    <artifact>net.java.dev.jna:jna</artifact>
+                                    <excludes>
+                                        <exclude>com/sun/jna/aix-*/**</exclude>
+                                        <exclude>com/sun/jna/darwin-*/**</exclude>
+                                        <exclude>com/sun/jna/linux-*/**</exclude>
+                                        <exclude>com/sun/jna/sunos-*/**</exclude>
+                                        <exclude>com/sun/jna/freebsd-*/**</exclude>
+                                        <exclude>com/sun/jna/openbsd-*/**</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

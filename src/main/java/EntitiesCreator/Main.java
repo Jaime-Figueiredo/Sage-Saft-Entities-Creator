@@ -1,8 +1,11 @@
 package EntitiesCreator;
 
 import EntitiesCreator.Classes.OpResult;
+import EntitiesCreator.DataBaseAccess.DatabaseCheck;
 import EntitiesCreator.DataBaseAccess.SqlController;
 import EntitiesCreator.FileAccess.Config;
+import EntitiesCreator.FileAccess.LogFile;
+import EntitiesCreator.FileAccess.PasswordProtection;
 import EntitiesCreator.Processing.AccountsProcessing;
 import EntitiesCreator.Processing.EntitiesProcessing;
 import EntitiesCreator.Processing.Reporting;
@@ -12,19 +15,24 @@ import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.BufferedReader;
+import java.io.Console;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.nio.file.Path;
+import java.time.Year;
+import java.util.Arrays;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Main {
 
-    private static Config config = Config.getInstance();
+    private static final Logger logger = Logger.getLogger(Main.class.getName());
 
-    //Default Values
-    private static final String DEFAULT_REPORT_FILENAME = "Entities_Report.txt";
-    private static final String DEFAULT_DRYRUN_REPORT_FILENAME = "Entities_Report_DryRun.txt";
+    private static Config config = Config.getInstance();
 
 
 
@@ -32,9 +40,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        String configFilePath
-                = System.getenv("APPDATA")
-                + "\\EntitiesCreator";
+        String configFilePath = Path.of(System.getenv("APPDATA"), Config.CONFIG_FOLDER).toString();
 
         //Open the Config File and read the data
         OpResult<Config> readConfig = Config.readConfig(configFilePath);
@@ -57,9 +63,14 @@ public class Main {
                 break;
             default:
                 System.out.println("Erro na leitura da configuração!\n"
-                        + readConfig.getError().toString());
+                        + readConfig.getError().getMessage());
                 System.exit(-1);
                 break;
+        }
+
+        //No password in config.xml yet: password setup mode (S1), then close
+        if (config.isPasswordMissing()) {
+            System.exit(runPasswordSetup(Path.of(configFilePath, "config.xml")) ? 0 : -1);
         }
 
         File inputSaftFile = null;
@@ -136,19 +147,53 @@ public class Main {
             throw new RuntimeException(e);
         }
 
+        //Check that it is a Sage company database the tool can write to (validity + O3 schema check)
+        try {
+            List<String> problems = DatabaseCheck.check();
+            if (!problems.isEmpty()) {
+                System.out.println("Database " + config.getDbName() + " can't be used:");
+                for (String problem : problems) {
+                    System.out.println("  - " + problem);
+                }
+                System.exit(-1);
+            }
+        } catch (SQLException | IOException e) {
+            System.out.println("Can't check database " + config.getDbName() + ": " + e.getMessage());
+            System.exit(-1);
+        }
+
+        //Show client and year, warn if the year is not the current one, and ask to confirm
+        System.out.println();
+        System.out.println("Client:   " + config.getClientCode());
+        System.out.println("Year:     " + config.getYear());
+        System.out.println("Database: " + config.getDbName());
+        String currentYear = String.valueOf(Year.now().getValue());
+        if (!currentYear.equals(config.getYear())) {
+            System.out.println("WARNING: the database year (" + config.getYear() + ") is not the current year (" + currentYear + ").");
+        }
+        if (!askYesNo("Is this the right client and year?", false)) {
+            System.out.println("Cancelled. Set <clientCode> and <year> in config.xml and run again.");
+            System.exit(0);
+        }
+
         boolean dryRun = askDryRun();
 
-        //Checking output report file name
-        if (config.getOutputReportFileName() == null || config.getOutputReportFileName().isEmpty()) {
-
-            System.out.println("No report output file name specified, using default file name.");
-
-            String defaultName = dryRun ? DEFAULT_DRYRUN_REPORT_FILENAME : DEFAULT_REPORT_FILENAME;
-            reportOutputFile = new File(reportOutputFile.getPath() + "/" + defaultName);
-
-        }else {
-            reportOutputFile = new File(reportOutputFile.getPath() + "/" +config.getOutputReportFileName());
+        //A real run writes to the database: ask whether the Sage backup was done
+        if (!dryRun && !askYesNo("Was a Sage backup of this company made before this run?", false)) {
+            System.out.println("Cancelled. Make a Sage backup of the company first, then run again.");
+            System.exit(0);
         }
+
+        //Checking output report file name (T1): name from config or default, "_DryRun" for a dry run, " (n)" if it exists
+        if (config.getOutputReportFileName() == null || config.getOutputReportFileName().isBlank()) {
+            System.out.println("No report output file name specified, using default file name.");
+        }
+        reportOutputFile = Reporting.reportFile(reportOutputFile, config.getOutputReportFileName(), dryRun);
+        System.out.println("Report file: " + reportOutputFile.getPath());
+
+        //Log file next to the report, same name with ".log" (O6)
+        LogFile.start(new File(reportOutputFile.getParentFile(), Reporting.baseName(reportOutputFile.getName()) + ".log"));
+        logger.info((dryRun ? "Dry run" : "Real run") + ", SAF-T file " + inputSaftFile.getName() + ", report " + reportOutputFile.getName());
 
         System.out.println("\n\n\n");
         try {
@@ -167,10 +212,13 @@ public class Main {
                 System.out.println("\n\n\n");
                 Reporting.printShortOutput(dryRun);
             }
-        } catch (ParserConfigurationException | IOException | SQLException | SAXException e) {
-            System.out.println(e.getMessage());
-            throw new RuntimeException(e);
+        } catch (ParserConfigurationException | IOException | SQLException | SAXException | RuntimeException e) {
+            System.out.println("The run stopped with an error: " + e.getMessage());
+            logger.log(Level.SEVERE, "The run stopped with an error", e);
+            LogFile.stop();
+            System.exit(1);
         }
+        LogFile.stop();
 
     }
 
@@ -179,38 +227,94 @@ public class Main {
      * When no answer can be read (no console input), it is a dry run, so nothing is ever written by accident.
      */
     private static boolean askDryRun() {
-        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
-        boolean dryRun;
-        while (true) {
-            System.out.print("Dry run? Nothing will be written to the database. [Y/n]: ");
-            String answer;
-            try {
-                answer = in.readLine();
-            } catch (IOException e) {
-                answer = null;
-            }
-            if (answer == null) {
-                System.out.println();
-                dryRun = true;
-                break;
-            }
-            answer = answer.trim().toLowerCase();
-            if (answer.isEmpty() || answer.equals("y") || answer.equals("yes")) {
-                dryRun = true;
-                break;
-            }
-            if (answer.equals("n") || answer.equals("no")) {
-                dryRun = false;
-                break;
-            }
-            System.out.println("Please answer y or n.");
-        }
+        boolean dryRun = askYesNo("Dry run? Nothing will be written to the database.", true);
         if (dryRun) {
             System.out.println("Dry run: nothing will be written to the database.");
         } else {
             System.out.println("Real run: entities and accounts will be written to the database.");
         }
         return dryRun;
+    }
+
+    /**
+     * Password setup mode (S1): asks for the database password twice, encrypts it with Windows DPAPI for
+     * this Windows user and saves it in config.xml. Returns true when it was saved.
+     */
+    private static boolean runPasswordSetup(Path configFile) {
+        System.out.println("Password setup: config.xml has no database password.");
+        System.out.println("It will be saved encrypted for this Windows user; only this user on this PC can use it.");
+        char[] first = readPassword("Database password: ");
+        if (first == null || first.length == 0) {
+            System.out.println("No password entered. Nothing was saved.");
+            return false;
+        }
+        char[] second = readPassword("Repeat the password: ");
+        if (second == null || !Arrays.equals(first, second)) {
+            System.out.println("The passwords don't match. Nothing was saved.");
+            return false;
+        }
+        try {
+            PasswordProtection.saveToConfig(configFile, PasswordProtection.encrypt(first));
+            System.out.println("Password saved encrypted in " + configFile + ". Run the tool again to start.");
+            return true;
+        } catch (IOException | RuntimeException e) {
+            System.out.println("Can't save the password: " + e.getMessage());
+            return false;
+        } finally {
+            Arrays.fill(first, ' ');
+            if (second != null) {
+                Arrays.fill(second, ' ');
+            }
+        }
+    }
+
+    /** Reads a password without echo when a console is available; otherwise reads a visible line. */
+    private static char[] readPassword(String prompt) {
+        Console systemConsole = System.console();
+        if (systemConsole != null) {
+            return systemConsole.readPassword(prompt);
+        }
+        System.out.print(prompt + "(input will be visible) ");
+        try {
+            String line = console.readLine();
+            return line == null ? null : line.toCharArray();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** One reader for all console questions, so no typed-ahead input is lost between them. */
+    private static final BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
+
+    /**
+     * Asks a yes/no question. Enter gives the default; "y"/"yes" and "n"/"no" are accepted.
+     * When no answer can be read (no console input), the default is used.
+     */
+    private static boolean askYesNo(String question, boolean defaultYes) {
+        while (true) {
+            System.out.print(question + (defaultYes ? " [Y/n]: " : " [y/N]: "));
+            String answer;
+            try {
+                answer = console.readLine();
+            } catch (IOException e) {
+                answer = null;
+            }
+            if (answer == null) {
+                System.out.println();
+                return defaultYes;
+            }
+            answer = answer.trim().toLowerCase();
+            if (answer.isEmpty()) {
+                return defaultYes;
+            }
+            if (answer.equals("y") || answer.equals("yes")) {
+                return true;
+            }
+            if (answer.equals("n") || answer.equals("no")) {
+                return false;
+            }
+            System.out.println("Please answer y or n.");
+        }
     }
 
 
