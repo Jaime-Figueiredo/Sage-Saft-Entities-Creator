@@ -1,6 +1,6 @@
 # EntitiesCreator: Runbook
 
-> Português: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Technical documentation: [README.md](README.md)
+> Português: [RUNBOOK-pt.md](RUNBOOK-pt.md) · Technical documentation: [README.md](README.md) · One-page version: [QUICKSTART.md](docs/QUICKSTART.md) · Report explained: [SAMPLE-REPORT.md](docs/SAMPLE-REPORT.md) · All messages: [ERRORS.md](docs/ERRORS.md)
 
 This runbook is for the people who **run** EntitiesCreator before a SAF-T import into Sage for Accountants. Parts 1–4 are plain step-by-step instructions. Part 5 is technical troubleshooting for the IT/dev team.
 
@@ -117,6 +117,8 @@ An older `config.xml` may still contain `getDataViaSQL`, `insertViaSQL` and othe
    | **SAF-T Customers Skipped (missing CustomerTaxID or CompanyName)** | SAF-T customers with no NIF or no name | Check the SAF-T; create the client by hand if needed |
    | **Account Groups Under 21111 Not Named 'Clientes X' (not used)** | Groups under `21111` the tool didn't use, because their name isn't `Clientes X` | If it is a letter group, fix its name in Sage and run again |
 
+   > A worked example of both reports, with what to check on each line, is in [SAMPLE-REPORT.md](docs/SAMPLE-REPORT.md).
+   >
    > Earlier reports are never overwritten: a new report gets ` (1)`, ` (2)`… added to its name. The dry-run report has its own name, so it never overwrites a real-run report. Next to each report there is a `.log` file with the same name; send it to IT/dev if something went wrong.
 
 8. **Create the manual clients in Sage** (from the last two lists, plus any "NOT Created/Updated").
@@ -134,6 +136,8 @@ You can run the tool again on the same SAF-T. Clients that already have a client
 ## 5. Troubleshooting (IT/dev team)
 
 The console shows the error message. Once the report name is known, everything is also written to the **log file** next to the report (same name, `.log`), with stack traces. Errors before that point (configuration, connection, database check) appear only in the console: copy the text before pressing a key to close the window.
+
+The table below lists the most common messages. Every message the tool can print, including the normal ones, is in [ERRORS.md](docs/ERRORS.md). How the code works is in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | Message / symptom | Cause | Fix |
 |---|---|---|

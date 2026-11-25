@@ -24,6 +24,8 @@ src/main/java/EntitiesCreator/
 src/main/resources/    sage-schema.sql: SSMS CREATE TABLE export of Terce/Conta (no USE line), packaged in the jar
                        config-example.xml: sample config.xml written on the first run
 src/test/java/         JUnit 5 unit tests (no database access)
+docs/                  ARCHITECTURE, QUICKSTART, SAMPLE-REPORT, ERRORS (each with a -pt.md twin)
+scripts/               build-javadoc.ps1 (Javadoc HTML via a SUBST drive: the plugin breaks on the comma in the path)
 src/Files/             LOCAL DATA ONLY (real SAF-T files, exports, reports). Only Run.bat is tracked.
 ```
 
@@ -68,7 +70,8 @@ Java 21+ (compiled with `release` 21; the PC has JDK 25). Maven is not on PATH; 
 
 1. The build passes.
 2. `README.md`, `README-pt.md`, `RUNBOOK.md` and `RUNBOOK-pt.md` are updated together, EN and PT kept in sync,
-   including the risk register (section 8 / 6: IDs and treatments) and the "Planned changes" list.
+   including the risk register (section 8 / 6: IDs and treatments) and the "Planned changes" list. The `docs/`
+   files, `CHANGELOG.md`/`CHANGELOG-pt.md` and the Javadoc are updated when the change touches them.
 3. The code-fix backlog is updated (done/dropped/new items).
 4. A human reviews the diff before it is committed.
 

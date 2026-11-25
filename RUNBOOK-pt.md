@@ -1,6 +1,6 @@
 # EntitiesCreator: Manual de Operação
 
-> English: [RUNBOOK.md](RUNBOOK.md) · Documentação técnica: [README-pt.md](README-pt.md)
+> English: [RUNBOOK.md](RUNBOOK.md) · Documentação técnica: [README-pt.md](README-pt.md) · Versão numa página: [QUICKSTART-pt.md](docs/QUICKSTART-pt.md) · Relatório explicado: [SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md) · Todas as mensagens: [ERRORS-pt.md](docs/ERRORS-pt.md)
 
 Este manual é para quem **executa** o EntitiesCreator antes de importar um SAF-T no Sage for Accountants. As partes 1–4 são instruções passo a passo em linguagem simples. A parte 5 é a resolução de problemas técnicos, para a equipa de IT/desenvolvimento.
 
@@ -117,6 +117,8 @@ Um `config.xml` mais antigo pode ainda ter `getDataViaSQL`, `insertViaSQL` e out
    | **SAF-T Customers Skipped (missing CustomerTaxID or CompanyName)** | Clientes do SAF-T sem NIF ou sem nome | Verificar o SAF-T; criar o cliente à mão se for preciso |
    | **Account Groups Under 21111 Not Named 'Clientes X' (not used)** | Grupos dentro de `21111` que a ferramenta não usou, porque o nome não é `Clientes X` | Se for um grupo de letra, corrigir o nome no Sage e executar outra vez |
 
+   > Um exemplo dos dois relatórios, com o que verificar em cada linha, está em [SAMPLE-REPORT-pt.md](docs/SAMPLE-REPORT-pt.md).
+   >
    > Os relatórios anteriores nunca são substituídos: um relatório novo fica com ` (1)`, ` (2)`… acrescentado ao nome. O relatório do teste tem um nome próprio, por isso nunca substitui o de uma execução real. Junto a cada relatório há um ficheiro `.log` com o mesmo nome; envie-o ao IT/desenvolvimento se algo correr mal.
 
 8. **Crie no Sage os clientes manuais** (das duas últimas listas, e os que aparecem em "NOT Created/Updated").
@@ -134,6 +136,8 @@ Pode correr a ferramenta outra vez com o mesmo SAF-T. Os clientes que já têm c
 ## 5. Resolução de problemas (equipa de IT/desenvolvimento)
 
 A consola mostra a mensagem de erro. A partir do momento em que o nome do relatório é conhecido, tudo é também gravado no **ficheiro de log** junto ao relatório (mesmo nome, `.log`), com os stack traces. Os erros antes disso (configuração, ligação, verificação da base de dados) só aparecem na consola: copie o texto antes de carregar numa tecla para fechar a janela.
+
+A tabela abaixo tem as mensagens mais comuns. Todas as mensagens que a ferramenta pode mostrar, incluindo as normais, estão em [ERRORS-pt.md](docs/ERRORS-pt.md). O funcionamento do código está em [ARCHITECTURE-pt.md](docs/ARCHITECTURE-pt.md).
 
 | Mensagem / sintoma | Causa | Solução |
 |---|---|---|

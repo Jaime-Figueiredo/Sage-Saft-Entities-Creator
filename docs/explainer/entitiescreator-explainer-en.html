@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How EntitiesCreator Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a single ledger-like column; sections are pages of an accounting book, account numbers set in mono. */
+:root {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --sunk: #eaefed;
+  --fg: #16211f;
+  --muted: #55625f;
+  --line: #d3dcd9;
+  --accent: #0b6b63;
+  --accent-soft: #dcefeb;
+  --manual: #9a5b00;
+  --manual-soft: #fbecd5;
+  --stop: #b3261e;
+  --stop-soft: #fadedb;
+  --skip: #5b6470;
+  --skip-soft: #e7eaee;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1514; --surface: #161e1c; --sunk: #1d2826; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a37;
+    --accent: #4fc2b5; --accent-soft: #163a36; --manual: #e9a645; --manual-soft: #3a2a12;
+    --stop: #f08a82; --stop-soft: #3f1c1a; --skip: #a8b2bd; --skip-soft: #262d33; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1514; --surface: #161e1c; --sunk: #1d2826; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a37;
+  --accent: #4fc2b5; --accent-soft: #163a36; --manual: #e9a645; --manual-soft: #3a2a12;
+  --stop: #f08a82; --stop-soft: #3f1c1a; --skip: #a8b2bd; --skip-soft: #262d33; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 28px 64px; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+code { background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; }
+a { color: var(--accent); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 18px; }
+.lede { font-size: 1.12rem; color: var(--muted); }
+
+/* language toggle */
+[data-lang="en"] [data-l="pt"], [data-lang="pt"] [data-l="en"] { display: none !important; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
+.seg button {
+  font: 500 0.85rem var(--font-body); border: 0; background: transparent; color: var(--muted);
+  padding: 5px 14px; border-radius: 999px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* hero */
+.hero { display: grid; gap: 16px; }
+.contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+.pane { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.pane h3 { font-size: 1rem; }
+.pane.bad { border-top: 3px solid var(--stop); }
+.pane.good { border-top: 3px solid var(--accent); }
+.ledger { font-family: var(--font-mono); font-size: 0.85rem; display: grid; gap: 4px; }
+.ledger div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; border-radius: 4px; background: var(--sunk); min-width: 0; }
+.ledger div span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger .hot { background: var(--stop-soft); color: var(--stop); }
+.ledger .ok { background: var(--accent-soft); color: var(--accent); }
+
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); counter-increment: s; }
+.steps li::before {
+  content: counter(s); font-family: var(--font-mono); font-weight: 600; color: var(--accent);
+  width: 36px; height: 36px; border: 1.5px solid var(--accent); border-radius: 50%; display: grid; place-items: center;
+}
+.steps li.you::before { color: var(--manual); border-color: var(--manual); }
+.steps li > div { display: grid; gap: 4px; min-width: 0; }
+.who { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.steps li.you .who { color: var(--manual); }
+
+/* tracer */
+.tracer { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.picker { display: grid; gap: 6px; }
+.picker button {
+  text-align: left; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 9px 12px; cursor: pointer; display: grid; gap: 1px;
+}
+.picker button small { font-family: var(--font-mono); color: var(--muted); font-size: 0.78rem; }
+.picker button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.trace { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.trace-head { display: grid; gap: 2px; }
+.trace-head .mono { color: var(--muted); }
+.qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qs li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; background: var(--sunk); border-radius: 4px; }
+.qs li span:first-child { min-width: 0; }
+.chip { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.chip.yes { background: var(--accent-soft); color: var(--accent); }
+.chip.no { background: var(--skip-soft); color: var(--skip); }
+.outcome { border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 4px; border-left: 4px solid; }
+.outcome.create { background: var(--accent-soft); border-color: var(--accent); }
+.outcome.manual { background: var(--manual-soft); border-color: var(--manual); }
+.outcome.skip { background: var(--skip-soft); border-color: var(--skip); }
+.outcome .mono { font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* numbering */
+.groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.group { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; display: grid; align-content: start; min-width: 0; }
+.group header { padding: 10px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.group header .mono { color: var(--muted); font-size: 0.8rem; }
+.group ol { list-style: none; margin: 0; padding: 8px; display: grid; gap: 4px; font-family: var(--font-mono); font-size: 0.82rem; }
+.group li { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 5px 8px; border-radius: 4px; background: var(--sunk); }
+.group li span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.group li.new { background: var(--accent-soft); }
+.group li.new span:first-child { color: var(--accent); font-weight: 600; }
+.group li.upd { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.group li.upd span:first-child { color: var(--accent); font-weight: 600; }
+.group li.full { background: var(--manual-soft); }
+.group li.full span { color: var(--manual); }
+.group .note { padding: 0 12px 12px; font-size: 0.85rem; color: var(--muted); }
+.badge { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 999px; justify-self: start; }
+.badge.full { background: var(--manual-soft); color: var(--manual); }
+.badge.empty { background: var(--skip-soft); color: var(--skip); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 24px; padding: 0; margin: 0; list-style: none; }
+.rules li { padding-left: 14px; border-left: 2px solid var(--line); }
+
+/* safety */
+.rail { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.rail > div { display: grid; grid-template-columns: 150px 1fr auto; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: baseline; }
+.rail > div:first-child { border-top: 0; }
+.rail .when { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.rail .risk { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.rail > div.gate { background: var(--accent-soft); }
+
+/* report */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td:first-child { font-family: var(--font-mono); font-size: 0.82rem; }
+tr.act td:last-child { color: var(--manual); font-weight: 500; }
+tr.fail td:last-child { color: var(--stop); font-weight: 500; }
+
+.rule-line { display: flex; flex-wrap: wrap; gap: 8px; }
+.rule-line span { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; padding: 6px 14px; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 999px; }
+footer { color: var(--muted); font-size: 0.88rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (max-width: 720px) {
+  .contrast, .tracer { grid-template-columns: minmax(0, 1fr); }
+  .groups { grid-template-columns: minmax(0, 1fr); }
+  .rail > div { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trace { transition: border-color 0.2s; }
+  .qs li, .outcome { animation: rise 0.25s ease both; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-lang="en">
+
+  <div class="top">
+    <span class="eyebrow">Sage for Accountants · SAF-T (PT)</span>
+  </div>
+
+  <header class="hero">
+    <h1>
+      Create the clients first. Then import the SAF-T.
+      
+    </h1>
+    <p class="lede">
+      EntitiesCreator reads the customers in a SAF-T file and creates the ones missing from a Sage for Accountants company, each with its own client account under <code>21111</code>, so the import posts every invoice to the right account.
+      
+    </p>
+    <div class="contrast">
+      <div class="pane bad">
+        <h3>Import without the tool</h3>
+        <div class="ledger">
+          <div><span>211111001 Alves &amp; Irmão</span><span>FT 1</span></div>
+          <div class="hot">Generic client account<span>FT 2–9</span></div>
+        </div>
+        <p>New customers have no account, so their invoices pile up in the generic one and are fixed by hand, one by one.</p>
+      </div>
+      <div class="pane good">
+        <h3>Import after the tool</h3>
+        <div class="ledger">
+          <div><span>211111001 Alves &amp; Irmão</span><span>FT 1</span></div>
+          <div class="ok"><span>211111003 Alfa Comércio</span><span>FT 2–5</span></div>
+          <div class="ok"><span>211112001 Bruno Costa</span><span>FT 6–9</span></div>
+        </div>
+        <p>Every customer already has its account, so every invoice lands where it belongs.</p>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-run">
+    <span class="eyebrow">One import, in order</span>
+    <h2 id="h-run">What happens on a run</h2>
+    <ol class="steps">
+      <li class="you"><div><span class="who">You</span><strong>Set the client and year, back up the company</strong><p><code>&lt;clientCode&gt;</code> + <code>&lt;year&gt;</code> in <code>config.xml</code> pick the database, e.g. <code>LEL2026ACtb</code>.</p></div></li>
+      <li><div><span class="who">Tool · reads only</span><strong>Checks the database</strong><p>Connection, the <code>Terce</code> and <code>Conta</code> columns it uses, account <code>21111</code>. Anything wrong: it stops.</p></div></li>
+      <li class="you"><div><span class="who">You</span><strong>Confirm client, year, dry run, backup</strong><p>The dry run is the default answer: nothing is written.</p></div></li>
+      <li><div><span class="who">Tool</span><strong>Classifies every SAF-T customer</strong><p>New or existing, has a client account or not, valid Portuguese NIF or not.</p></div></li>
+      <li><div><span class="who">Tool</span><strong>Numbers the accounts</strong><p>First letter of the name → group <code>Clientes X</code> → last account + 1.</p></div></li>
+      <li><div><span class="who">Tool · real run only</span><strong>Writes, one transaction per client</strong><p>Entity in <code>Terce</code> and account in <code>Conta</code> together, or neither.</p></div></li>
+      <li><div><span class="who">Tool</span><strong>Writes the report and a log</strong><p>Next to the SAF-T file. Earlier reports are never overwritten.</p></div></li>
+      <li class="you"><div><span class="who">You</span><strong>Create the manual clients, then import the SAF-T</strong><p>Last: check that the generic client account got no new invoices.</p></div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-trace">
+    <span class="eyebrow">Try it</span>
+    <h2 id="h-trace">Follow one customer through the decision</h2>
+    <p>Pick a customer from the example company (made-up names and NIFs) to see the questions the tool asks and where the customer ends up.</p>
+    <div class="tracer">
+      <div class="picker" id="picker" role="group" aria-label="Customers"></div>
+      <div class="trace" id="trace" aria-live="polite"></div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background: var(--accent)"></i>Created automatically</span>
+      <span><i class="dot" style="background: var(--manual)"></i>Listed for you to create by hand</span>
+      <span><i class="dot" style="background: var(--skip)"></i>Nothing to do</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-num">
+    <span class="eyebrow">Chart of accounts</span>
+    <h2 id="h-num">How the account number is chosen</h2>
+    <p>Under <code>21111</code> there is one group per letter, named <code>Clientes X</code>. A client account is the group number plus three digits, <code>001</code> to <code>999</code>. Here is the example company before and after the run.</p>
+    <div class="groups">
+      <article class="group">
+        <header><h3>Clientes A</h3><span class="mono">211111</span></header>
+        <ol>
+          <li><span>211111001</span><span>Alves &amp; Irmão</span></li>
+          <li><span>211111002</span><span>…</span></li>
+          <li class="new"><span>211111003</span><span>Alfa Comércio, Lda</span></li>
+          <li class="new"><span>211111004</span><span>Atlas Serviços, SA</span></li>
+        </ol>
+        <p class="note">Two new A-clients get consecutive numbers, in SAF-T order.</p>
+      </article>
+      <article class="group">
+        <header><h3>Clientes B</h3><span class="mono">211112</span><span class="badge empty">was empty</span></header>
+        <ol>
+          <li class="new"><span>211112001</span><span>Bruno Costa</span></li>
+          <li class="upd"><span>211112002</span><span>Beta Transportes, Lda</span></li>
+        </ol>
+        <p class="note">An empty group starts at <code>001</code>. New clients are numbered first, then existing suppliers that only need a client account (outlined).</p>
+      </article>
+      <article class="group">
+        <header><h3>Clientes C</h3><span class="mono">211113</span><span class="badge full">full</span></header>
+        <ol>
+          <li><span>211113998</span><span>…</span></li>
+          <li><span>211113999</span><span>…</span></li>
+          <li class="full"><span>—</span><span>Cunha &amp; Filhos → manual</span></li>
+        </ol>
+        <p class="note">After <code>…999</code> there is no room: the client is listed for you, never placed in the next letter's group.</p>
+      </article>
+    </div>
+    <ul class="rules">
+      <li>A group named anything other than <code>Clientes X</code> (e.g. <code>Clientes Diversos</code>) is not used, and is listed in the report.</li>
+      <li>A name starting with a digit or an accented letter (<code>4Ever</code>, <code>Óscar</code>) has no group, so it goes to the manual list.</li>
+      <li>The dry run shows these exact numbers before anything is written. Check them against Sage.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-safe">
+    <span class="eyebrow">Before anything is written</span>
+    <h2 id="h-safe">Five gates between you and the database</h2>
+    <div class="rail">
+      <div><span class="when">config.xml</span><span>The database name is built from the client code and year, both checked for format.</span><span class="risk">B1</span></div>
+      <div><span class="when">connection</span><span>The tables and columns the tool writes must match the expected Sage structure; <code>21111</code> must exist.</span><span class="risk">O3</span></div>
+      <div><span class="when">question 1</span><span>You confirm the client, year and database. A year that isn't the current one gets a warning.</span><span class="risk">B1</span></div>
+      <div><span class="when">question 2</span><span>Dry run or real run. Pressing Enter means dry run.</span><span class="risk">B2</span></div>
+      <div class="gate"><span class="when">question 3</span><span>Real run only: was a Sage backup made? Only <code>y</code> goes on.</span><span class="risk">B2</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rep">
+    <span class="eyebrow">After the run</span>
+    <h2 id="h-rep">What the report asks of you</h2>
+    <p>Section titles are in English, exactly as in the file. An empty section shows <code>(no data)</code>.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Section</th><th>Means</th><th>You</th></tr></thead>
+        <tbody>
+          <tr><td>Entities Created / updated</td><td>Done: client and account written</td><td>Spot-check one or two</td></tr>
+          <tr class="fail"><td>Entities NOT Created / NOT Updated</td><td>The write failed and was rolled back</td><td>Create by hand, send the .log to IT</td></tr>
+          <tr class="act"><td>Entities To Create External Market &amp; Odd Letters</td><td>Foreign or invalid NIF, no letter group, full group</td><td>Create client and account by hand</td></tr>
+          <tr class="act"><td>Entities To Create Client Accounts Manually</td><td>Existing entity that needs an account the tool can't create</td><td>Create the account by hand</td></tr>
+          <tr class="act"><td>SAF-T Customers Skipped</td><td>No NIF or no name in the SAF-T</td><td>Check the SAF-T</td></tr>
+          <tr><td>Account Groups Under 21111 Not Named 'Clientes X'</td><td>Groups that weren't used</td><td>Rename if it is a letter group</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rules">
+    <h2 id="h-rules">The four rules</h2>
+    <div class="rule-line">
+      <span>Right client and year</span>
+      <span>Backup first</span>
+      <span>Dry run first</span>
+      <span>SAF-T import last</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>All names, NIFs and account numbers on this page are made up. The full procedure, every message and the code architecture are in the project's docs: <code>RUNBOOK.md</code>, <code>docs/QUICKSTART.md</code>, <code>docs/SAMPLE-REPORT.md</code>, <code>docs/ERRORS.md</code>, <code>docs/ARCHITECTURE.md</code>.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+
+  // Example customers: the same made-up company as docs/SAMPLE-REPORT.md
+  var Y = 'yes', N = 'no';
+  var Q = {
+    exists:  { en: 'Already in Sage (Terce)?', pt: 'Já existe no Sage (Terce)?' },
+    hasAcc:  { en: 'Already has a client account?', pt: 'Já tem conta de cliente?' },
+    nif:     { en: 'Valid Portuguese NIF?', pt: 'NIF português válido?' },
+    group:   { en: 'A "Clientes X" group for the first letter?', pt: 'Há um grupo "Clientes X" para a primeira letra?' },
+    room:    { en: 'Room left in the group (below …999)?', pt: 'Há espaço no grupo (abaixo de …999)?' },
+    data:    { en: 'SAF-T has a NIF and a name?', pt: 'O SAF-T tem NIF e nome?' }
+  };
+  var A = { yes: { en: 'Yes', pt: 'Sim' }, no: { en: 'No', pt: 'Não' } };
+  var customers = [
+    { id: 'alfa', name: 'Alfa Comércio, Lda', nif: '512345678',
+      path: [['data', Y], ['exists', N], ['nif', Y], ['group', Y], ['room', Y]],
+      kind: 'create', acc: '211111003',
+      out: { en: 'Created: entity and client account 211111003 (Clientes A).', pt: 'Criado: entidade e conta de cliente 211111003 (Clientes A).' },
+      sec: 'Entities To Create / Entities Created' },
+    { id: 'bruno', name: 'Bruno Costa', nif: '234567899',
+      path: [['data', Y], ['exists', N], ['nif', Y], ['group', Y], ['room', Y]],
+      kind: 'create', acc: '211112001',
+      out: { en: 'Created: the B group was empty, so the account is 211112001.', pt: 'Criado: o grupo B estava vazio, por isso a conta é 211112001.' },
+      sec: 'Entities To Create / Entities Created' },
+    { id: 'beta', name: 'Beta Transportes, Lda', nif: '505505509',
+      path: [['data', Y], ['exists', Y], ['hasAcc', N], ['nif', Y], ['group', Y], ['room', Y]],
+      kind: 'create', acc: '211112002',
+      out: { en: 'Already a supplier: only the client account 211112002 is added. The entity isn’t duplicated.', pt: 'Já é fornecedor: só é acrescentada a conta de cliente 211112002. A entidade não é duplicada.' },
+      sec: 'Entities To Update (add client account) / Entities updated' },
+    { id: 'cunha', name: 'Cunha & Filhos, Lda', nif: '123456789',
+      path: [['data', Y], ['exists', N], ['nif', Y], ['group', Y], ['room', N]],
+      kind: 'manual',
+      out: { en: 'Not created: Clientes C is full. Create the client and its account by hand.', pt: 'Não criado: o Clientes C está cheio. Crie o cliente e a conta à mão.' },
+      sec: 'Entities To Create External Market & Odd Letters' },
+    { id: 'dist', name: 'Distribuciones Ibéricas SL', nif: 'ESB12345678',
+      path: [['data', Y], ['exists', N], ['nif', N]],
+      kind: 'manual',
+      out: { en: 'Not created: a foreign VAT number. Create the client and its account by hand.', pt: 'Não criado: número de IVA estrangeiro. Crie o cliente e a conta à mão.' },
+      sec: 'Entities To Create External Market & Odd Letters' },
+    { id: 'oscar', name: 'Óscar Martins', nif: '300000006',
+      path: [['data', Y], ['exists', Y], ['hasAcc', N], ['nif', Y], ['group', N]],
+      kind: 'manual',
+      out: { en: 'No account added: Ó is an accented letter with no group. Create the client account by hand.', pt: 'Conta não acrescentada: Ó é uma letra acentuada sem grupo. Crie a conta de cliente à mão.' },
+      sec: 'Entities To Create Client Accounts Manually' },
+    { id: 'alves', name: 'Alves & Irmão', nif: '299999998',
+      path: [['data', Y], ['exists', Y], ['hasAcc', Y]],
+      kind: 'skip',
+      out: { en: 'Nothing to do: it already has client account 211111001. It doesn’t appear in the report.', pt: 'Nada a fazer: já tem a conta de cliente 211111001. Não aparece no relatório.' },
+      sec: null },
+    { id: 'semnif', name: 'Cliente Sem NIF', nif: 'C0042', noNif: true,
+      path: [['data', N]],
+      kind: 'manual',
+      out: { en: 'Skipped: the SAF-T has no CustomerTaxID for it. Check the SAF-T.', pt: 'Ignorado: o SAF-T não tem CustomerTaxID para ele. Verifique o SAF-T.' },
+      sec: 'SAF-T Customers Skipped (missing CustomerTaxID or CompanyName)' }
+  ];
+
+  var picker = document.getElementById('picker');
+  var trace = document.getElementById('trace');
+  var lang = 'en';
+  var current = customers[0].id;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function renderPicker() {
+    picker.innerHTML = customers.map(function (c) {
+      var sub = c.noNif ? 'CustomerID ' + c.nif : 'NIF ' + c.nif;
+      return '<button type="button" id="cust-' + c.id + '" data-id="' + c.id + '" aria-pressed="' + (c.id === current) + '">' +
+        '<span>' + esc(c.name) + '</span><small>' + esc(sub) + '</small></button>';
+    }).join('');
+  }
+
+  function renderTrace() {
+    var c = customers.filter(function (x) { return x.id === current; })[0];
+    var label = { create: { en: 'Created automatically', pt: 'Criado automaticamente' },
+                  manual: { en: 'For you to do by hand', pt: 'Para fazer à mão' },
+                  skip:   { en: 'Nothing to do', pt: 'Nada a fazer' } }[c.kind][lang];
+    var qs = c.path.map(function (p) {
+      return '<li><span>' + esc(Q[p[0]][lang]) + '</span><span class="chip ' + p[1] + '">' + A[p[1]][lang] + '</span></li>';
+    }).join('');
+    var sec = c.sec ? '<span class="mono">' + (lang === 'en' ? 'Report: ' : 'Relatório: ') + esc(c.sec) + '</span>' : '';
+    trace.innerHTML =
+      '<div class="trace-head"><h3>' + esc(c.name) + '</h3><span class="mono">' + (c.noNif ? 'CustomerID ' : 'NIF ') + esc(c.nif) + '</span></div>' +
+      '<ol class="qs">' + qs + '</ol>' +
+      '<div class="outcome ' + c.kind + '"><strong>' + esc(label) + '</strong><span>' + esc(c.out[lang]) + '</span>' + sec + '</div>';
+  }
+
+  function setLang(l) {
+    lang = l;
+    app.setAttribute('data-lang', l);
+    document.documentElement.lang = l === 'pt' ? 'pt-PT' : 'en';
+    document.querySelectorAll('[data-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === l)); });
+    renderTrace();
+  }
+
+  picker.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (!b) return;
+    current = b.dataset.id;
+    picker.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    renderTrace();
+  });
+  document.querySelectorAll('[data-set]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.set); });
+  });
+
+  renderPicker();
+  setLang('en');
+})();
+</script>
+</body>
+</html>
